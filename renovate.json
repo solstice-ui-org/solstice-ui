@@ -48,6 +48,19 @@
       "matchPackageNames": ["turbo", "/^@changesets\\//"]
     },
     {
+      "description": "Group Cloudflare Wrangler CLI updates",
+      "groupName": "Cloudflare Wrangler",
+      "matchPackageNames": ["wrangler"]
+    },
+    {
+      "description": "Group GitHub Actions updates and automerge minor/patch",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
       "description": "Automerge non-major patch updates once CI passes",
       "matchUpdateTypes": ["patch"],
       "matchCurrentVersion": "!/^0/",

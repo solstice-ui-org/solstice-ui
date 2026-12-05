@@ -3,8 +3,17 @@ name: Release
 on:
   push:
     branches: [main]
+    paths:
+      - "packages/**"
+      - ".changeset/**"
+      - "pnpm-lock.yaml"
+      - "package.json"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
 
-concurrency: ${{ github.workflow }}-${{ github.ref }}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -16,30 +25,39 @@ jobs:
     name: Version Packages & Publish to npm
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          # Node 24 ships npm 11.x natively for OIDC Trusted Publishing without needing npm install -g npm@latest
+          node-version: 24
           cache: pnpm
 
-      - name: Ensure modern npm CLI for OIDC Trusted Publishing
-        run: npm install -g npm@latest
+      - name: Cache Turborepo package builds
+        uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: ${{ runner.os }}-release-turbo-${{ hashFiles('pnpm-lock.yaml', 'packages/*/src/**') }}
+          restore-keys: |
+            ${{ runner.os }}-release-turbo-${{ hashFiles('pnpm-lock.yaml') }}-
+            ${{ runner.os }}-release-turbo-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Create Release Pull Request or Publish to npm
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
-          publish: pnpm release
-          version: pnpm version-packages
-          commit: "chore(release): version packages"
-          title: "chore(release): version packages"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          publish-script: pnpm release
+          version-script: pnpm version-packages
+          commit-message: "chore(release): version packages"
+          pr-title: "chore(release): version packages"
+          create-github-releases: true
+          push-git-tags: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"

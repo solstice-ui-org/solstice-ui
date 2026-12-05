@@ -4,5 +4,6 @@ packages:
 allowBuilds:
   esbuild: true
   sharp: true
+  workerd: false
 minimumReleaseAgeExclude:
   - lucide-react@1.88.0

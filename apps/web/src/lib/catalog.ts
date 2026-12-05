@@ -30,11 +30,8 @@ export function findRepoRoot(startDir = process.cwd()): string {
 export const REPO_ROOT = findRepoRoot();
 export const SITE_URL = (
   process.env.PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : 'https://solstice-ui.dev')
+  process.env.CF_PAGES_URL ||
+  'https://solstice-ui.dev'
 ).replace(/\/$/, '');
 
 export function getUiAssets(): DiscoveredUiAsset[] {

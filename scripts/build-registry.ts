@@ -12,11 +12,8 @@ const REPO_ROOT = resolve(import.meta.dirname, '..');
 const OUTPUT_DIR = join(REPO_ROOT, 'apps/web/public/r');
 const HOMEPAGE = (
   process.env.PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : 'https://solstice-ui.dev')
+  process.env.CF_PAGES_URL ||
+  'https://solstice-ui.dev'
 ).replace(/\/$/, '');
 
 function collectSourceFiles(rootDir: string): string[] {

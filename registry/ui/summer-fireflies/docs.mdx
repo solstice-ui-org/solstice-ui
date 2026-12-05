@@ -1,0 +1,31 @@
+## 架构设计
+
+Summer Fireflies 将生物荧光渲染与有机游弋物理完全独立于框架之外，兼顾零依赖复用与 React 声明式体验：
+
+- **`@solstice-ui/core/summer-fireflies`**：零依赖纯 TypeScript Canvas 引擎，内置双谐波游弋转向、非对称生物荧光呼吸曲线、表面边缘柔光聚拢算法及被动光标轻拂避让。
+- **`@solstice-ui/react/summer-fireflies`**：轻量 React 封装，提供 `<SummerFireflies />` 组件与 `useSummerFireflies()` Hook，支持通过 `storageKey` 在同页多实例与跨标签页之间实时同步开关偏好。
+
+## 声明式边缘聚拢与光标轻拂
+
+无需手动测量坐标或绑定 Ref，给任意卡片或容器添加属性即可与萤火建立自然的空间联系：
+
+- `data-firefly-attract`（或通用季节属性 `data-season-surface`）：部分萤火会轻柔地萦绕在元素顶边与圆角附近，并自动避开卡片内部正文区域，确保阅读清晰无干扰。
+- `interactive`（默认开启）：通过被动 `pointermove` 监听感知光标位置，近处萤火会沿切向气流优雅避让并微微提亮；画布始终保持 `pointer-events: none`，不会拦截任何点击或文本选择。
+
+## 昼夜双主题色彩适配
+
+组件默认通过 `theme="auto"` 自动感知页面明暗模式，在不同亮度背景下呈现克制且清晰的光感：
+
+- **深色暮夜（Dark）**：采用暖金绿与灯笼琥珀色生物荧光（`#E6F58E` / `#B8E986` / `#FFE38C`），叠加柔光光晕与明亮光核，还原夏夜草际微光。
+- **浅色晴昼（Light）**：自动切换为日光琥珀金与夏日露微尘（`#D4A438` / `#7CB9A8`），在明亮白底与浅色纸面界面上同样通透、精致、可辨识。
+
+## 强度预设与季节日期窗口
+
+- `preset`：内置 `'subtle'`（轻盈）、`'balanced'`（均衡）、`'festive'`（盛夏）三档默认密度、游速与光晕配置，仍可通过 `density`、`speed`、`glowRadius` 精细覆盖。
+- `activeWindow`：支持传入 `MM-DD` 季节时间窗（例如 `activeWindow={{ from: '06-15', to: '08-31' }}`），在非夏季窗口内自动静默不启动动画，同时隐藏悬浮开关。
+
+## 无障碍与性能规范
+
+- 默认遵守系统 `prefers-reduced-motion: reduce` 减少动态偏好。
+- 页面切至后台（`visibilitychange`）时自动暂停 `requestAnimationFrame` 循环，恢复前台后无缝续播。
+- 借助 `ResizeObserver`、`MutationObserver` 与被动 `scroll` 同步目标位置，`destroy()` 会彻底移除画布并解绑所有监听器。

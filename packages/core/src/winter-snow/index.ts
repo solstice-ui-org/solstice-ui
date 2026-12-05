@@ -1,3 +1,11 @@
+import {
+  isWithinDateWindow,
+  readStoredBoolean,
+  type SeasonalDateWindow,
+  type SeasonalPreset,
+  subscribeStoredBoolean,
+  writeStoredBoolean,
+} from '../shared/seasonal';
 import { type FrostIntensity, parseFrostIntensity, renderFrostOverlay } from './frost';
 import {
   avalancheRelax,
@@ -24,27 +32,67 @@ export {
   shoulderRetention,
   smoothHeightfield,
 } from './pile';
+export {
+  isWithinDateWindow,
+  readStoredBoolean,
+  type SeasonalDateWindow,
+  type SeasonalPreset,
+  subscribeStoredBoolean,
+  writeStoredBoolean,
+};
 
 export type WinterSnowTheme = 'auto' | 'light' | 'dark';
+
+export interface WinterSnowPresetConfig {
+  density: number;
+  speed: number;
+  maxPileHeight: number;
+  frostIntensity: FrostIntensity;
+}
+
+export const WINTER_SNOW_PRESETS: Record<SeasonalPreset, WinterSnowPresetConfig> = {
+  subtle: {
+    density: 46,
+    speed: 0.85,
+    maxPileHeight: 5.5,
+    frostIntensity: 'light',
+  },
+  balanced: {
+    density: 85,
+    speed: 1,
+    maxPileHeight: 9.5,
+    frostIntensity: 'medium',
+  },
+  festive: {
+    density: 150,
+    speed: 1.25,
+    maxPileHeight: 13,
+    frostIntensity: 'heavy',
+  },
+};
 
 export interface WinterSnowOptions {
   /** Optional bounding container. Defaults to full-viewport fixed overlay on document.body. */
   container?: HTMLElement | null;
-  /** Number of active snow particles. Default: 85. */
+  /** Seasonal intensity preset. Explicit numeric/frost props override preset defaults. Default: 'balanced'. */
+  preset?: SeasonalPreset;
+  /** Optional inclusive MM-DD date window (supports cross-year wrap like 12-01..01-01). Outside this window, start() stays inactive. */
+  activeWindow?: SeasonalDateWindow | null;
+  /** Number of active snow particles. Overrides preset default when passed. */
   density?: number;
-  /** Fall speed multiplier. Default: 1. */
+  /** Fall speed multiplier. Overrides preset default when passed. */
   speed?: number;
   /** Horizontal breeze amplitude multiplier. Default: 1. */
   wind?: number;
-  /** Maximum accumulated snowdrift height in pixels. Default: 9.5. */
+  /** Maximum accumulated snowdrift height in pixels. Overrides preset default when passed. */
   maxPileHeight?: number;
   /** Fallback corner inset (px) when computed border-radius is unavailable. Default: 18. */
   cornerInset?: number;
-  /** Default frost overlay intensity on [data-snow-frost] targets. Default: 'medium'. */
+  /** Default frost overlay intensity on [data-snow-frost] targets. Overrides preset default when passed. */
   frostIntensity?: FrostIntensity;
   /** Seed a gentle initial snow layer on mount. Default: true. */
   seedInitialPile?: boolean;
-  /** Selector for elements that accumulate snow along their top edge. Default: '[data-snow-pile]'. */
+  /** Selector for elements that accumulate snow along their top edge. Default: '[data-snow-pile], [data-season-surface]'. */
   pileSelector?: string;
   /** Selector for elements that receive procedural edge frost. Default: '[data-snow-frost]'. */
   frostSelector?: string;
@@ -54,6 +102,51 @@ export interface WinterSnowOptions {
   respectReducedMotion?: boolean;
   /** Z-index for the snow canvas overlay. Default: 40. */
   zIndex?: number;
+}
+
+export interface ResolvedWinterSnowOptions {
+  container: HTMLElement | null;
+  preset: SeasonalPreset;
+  activeWindow: SeasonalDateWindow | null;
+  density: number;
+  speed: number;
+  wind: number;
+  maxPileHeight: number;
+  cornerInset: number;
+  frostIntensity: FrostIntensity;
+  seedInitialPile: boolean;
+  pileSelector: string;
+  frostSelector: string;
+  theme: WinterSnowTheme;
+  respectReducedMotion: boolean;
+  zIndex: number;
+}
+
+const DEFAULT_PILE_SELECTOR = '[data-snow-pile], [data-season-surface]';
+
+export function resolveWinterSnowOptions(
+  initialOptions: WinterSnowOptions = {},
+): ResolvedWinterSnowOptions {
+  const preset: SeasonalPreset = initialOptions.preset ?? 'balanced';
+  const presetDefaults = WINTER_SNOW_PRESETS[preset];
+
+  return {
+    container: initialOptions.container ?? null,
+    preset,
+    activeWindow: initialOptions.activeWindow ?? null,
+    density: initialOptions.density ?? presetDefaults.density,
+    speed: initialOptions.speed ?? presetDefaults.speed,
+    wind: initialOptions.wind ?? 1,
+    maxPileHeight: initialOptions.maxPileHeight ?? presetDefaults.maxPileHeight,
+    cornerInset: initialOptions.cornerInset ?? 18,
+    frostIntensity: initialOptions.frostIntensity ?? presetDefaults.frostIntensity,
+    seedInitialPile: initialOptions.seedInitialPile ?? true,
+    pileSelector: initialOptions.pileSelector ?? DEFAULT_PILE_SELECTOR,
+    frostSelector: initialOptions.frostSelector ?? '[data-snow-frost]',
+    theme: initialOptions.theme ?? 'auto',
+    respectReducedMotion: initialOptions.respectReducedMotion ?? true,
+    zIndex: initialOptions.zIndex ?? 40,
+  };
 }
 
 export interface WinterSnowController {
@@ -68,6 +161,7 @@ export interface WinterSnowController {
 }
 
 interface Snowflake {
+  id: number;
   x: number;
   y: number;
   r: number;
@@ -122,30 +216,49 @@ function parseRadiusPx(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
+/**
+ * Deterministic per-(flake, target) pass-through test preventing upper
+ * `[data-snow-pile]` elements from umbrella-shadowing lower stacked cards.
+ * Uses a stable integer mix so a passing flake never re-rolls mid-collision band.
+ */
+export function shouldFlakePassThrough(
+  flakeId: number,
+  targetSeed: number,
+  allowPassThrough: boolean,
+  fillRatio = 0,
+): boolean {
+  if (!allowPassThrough) return false;
+  let mixed = Math.imul((flakeId + 1) ^ Math.imul(targetSeed, 2246822519), 2654435761) >>> 0;
+  mixed = Math.imul(mixed ^ (mixed >>> 16), 2246822507) >>> 0;
+  const roll = mixed / 4294967296;
+  const clampedFill = Math.max(0, Math.min(1, fillRatio));
+  // 48% pass-through on fresh targets, rising up to 68% as upper drifts fill in
+  return roll < 0.48 + clampedFill * 0.2;
+}
+
+function resolvePresetField<K extends keyof WinterSnowPresetConfig>(
+  key: K,
+  partial: Partial<WinterSnowPresetConfig>,
+  currentValue: WinterSnowPresetConfig[K],
+  presetDefaults: WinterSnowPresetConfig,
+  presetSpecified: boolean,
+): WinterSnowPresetConfig[K] {
+  if (key in partial) {
+    const incoming = partial[key];
+    return incoming !== undefined ? incoming : presetDefaults[key];
+  }
+  return presetSpecified ? presetDefaults[key] : currentValue;
+}
+
 export function createWinterSnow(initialOptions: WinterSnowOptions = {}): WinterSnowController {
-  let options: Required<Omit<WinterSnowOptions, 'container'>> & {
-    container: HTMLElement | null;
-  } = {
-    container: initialOptions.container ?? null,
-    density: initialOptions.density ?? 85,
-    speed: initialOptions.speed ?? 1,
-    wind: initialOptions.wind ?? 1,
-    maxPileHeight: initialOptions.maxPileHeight ?? 9.5,
-    cornerInset: initialOptions.cornerInset ?? 18,
-    frostIntensity: initialOptions.frostIntensity ?? 'medium',
-    seedInitialPile: initialOptions.seedInitialPile ?? true,
-    pileSelector: initialOptions.pileSelector ?? '[data-snow-pile]',
-    frostSelector: initialOptions.frostSelector ?? '[data-snow-frost]',
-    theme: initialOptions.theme ?? 'auto',
-    respectReducedMotion: initialOptions.respectReducedMotion ?? true,
-    zIndex: initialOptions.zIndex ?? 40,
-  };
+  let options: ResolvedWinterSnowOptions = resolveWinterSnowOptions(initialOptions);
 
   const isScoped = Boolean(options.container);
   const host = options.container ?? (typeof document !== 'undefined' ? document.body : null);
 
   let destroyed = false;
   let running = false;
+  let desiredRunning = false;
   let rafId: number | null = null;
   let lastTime = 0;
   let dpr = 1;
@@ -157,6 +270,7 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
   const frostTargets = new Map<HTMLElement, FrostTarget>();
   let nextPileSeed = 1337;
   let nextFrostSeed = 4219;
+  let nextFlakeId = 1;
 
   const snowCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
   const ctx = snowCanvas?.getContext('2d') ?? null;
@@ -181,7 +295,9 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
     // Delicate, airy multi-depth snow grain sizes
     const depth = Math.random();
     const r = 0.65 + depth ** 1.35 * 1.45;
+    const id = nextFlakeId++;
     return {
+      id,
       x: Math.random() * Math.max(1, width),
       y: randomY ? Math.random() * Math.max(1, height) : -8 - Math.random() * 36,
       r,
@@ -190,7 +306,7 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
       phase: Math.random() * Math.PI * 2,
       freq: 0.55 + Math.random() * 1.15,
       amp: 5 + Math.random() * 11,
-      alpha: 0.22 + depth * 0.56,
+      alpha: 0.26 + depth * 0.56,
     };
   }
 
@@ -205,12 +321,16 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
     }
   }
 
-  function getRelativeRect(el: HTMLElement): PileRect {
+  function getRelativeRect(el: HTMLElement, cachedRect?: PileRect): PileRect {
     const rect = el.getBoundingClientRect();
-    let radiusLeft = options.cornerInset;
-    let radiusRight = options.cornerInset;
+    let radiusLeft = cachedRect ? cachedRect.radiusLeft : options.cornerInset;
+    let radiusRight = cachedRect ? cachedRect.radiusRight : options.cornerInset;
 
-    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+    if (
+      !cachedRect &&
+      typeof window !== 'undefined' &&
+      typeof window.getComputedStyle === 'function'
+    ) {
       const style = window.getComputedStyle(el);
       radiusLeft = parseRadiusPx(style.borderTopLeftRadius, 0);
       radiusRight = parseRadiusPx(style.borderTopRightRadius, 0);
@@ -278,9 +398,9 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
         })
       : null;
 
-  function updateTargetRects(): void {
+  function updateTargetRects(refreshRadii = true): void {
     for (const entry of pileTargets.values()) {
-      const rect = getRelativeRect(entry.el);
+      const rect = getRelativeRect(entry.el, refreshRadii ? undefined : entry.rect);
       entry.rect = rect;
       const cols = Math.max(10, Math.ceil(rect.width / SAMPLE_STEP) + 1);
       if (entry.heights.length !== cols) {
@@ -389,18 +509,44 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
   const mutationObserver =
     typeof MutationObserver !== 'undefined' && host
       ? new MutationObserver((records) => {
-          const hasExternalMutation = records.some((rec) => {
+          let needsSync = false;
+          let needsFrostRender = false;
+          for (const rec of records) {
+            if (rec.type === 'attributes') {
+              if (
+                rec.target instanceof HTMLElement &&
+                !rec.target.hasAttribute('data-solstice-snow-canvas') &&
+                !rec.target.hasAttribute('data-solstice-frost-canvas')
+              ) {
+                if (
+                  rec.attributeName === 'data-snow-pile' ||
+                  rec.attributeName === 'data-season-surface' ||
+                  rec.attributeName === 'data-snow-frost'
+                ) {
+                  needsSync = true;
+                } else if (rec.attributeName === 'data-theme') {
+                  needsFrostRender = true;
+                }
+              }
+              continue;
+            }
             const added = Array.from(rec.addedNodes);
             const removed = Array.from(rec.removedNodes);
-            return [...added, ...removed].some(
-              (node) =>
-                node instanceof HTMLElement &&
-                !node.hasAttribute('data-solstice-snow-canvas') &&
-                !node.hasAttribute('data-solstice-frost-canvas'),
-            );
-          });
-          if (hasExternalMutation) {
+            if (
+              [...added, ...removed].some(
+                (node) =>
+                  node instanceof HTMLElement &&
+                  !node.hasAttribute('data-solstice-snow-canvas') &&
+                  !node.hasAttribute('data-solstice-frost-canvas'),
+              )
+            ) {
+              needsSync = true;
+            }
+          }
+          if (needsSync) {
             syncTargets();
+          } else if (needsFrostRender) {
+            renderAllFrost();
           }
         })
       : null;
@@ -422,7 +568,13 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-snow-pile', 'data-snow-frost', 'data-theme', 'class'],
+      attributeFilter: [
+        'data-snow-pile',
+        'data-season-surface',
+        'data-snow-frost',
+        'data-theme',
+        'class',
+      ],
     });
   }
 
@@ -433,6 +585,11 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
     lastTime = now;
     const t = now * 0.001;
     const resolvedTheme = resolveTheme(options.theme, options.container);
+
+    // Sync viewport-relative rects right before collision & drawing for zero-frame scroll lag
+    if (!isScoped && pileTargets.size > 0) {
+      updateTargetRects(false);
+    }
 
     ctx.clearRect(0, 0, width, height);
 
@@ -449,7 +606,8 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
       }
     }
 
-    const flakeRgb = resolvedTheme === 'dark' ? '236, 246, 255' : '138, 190, 240';
+    const flakeRgb = resolvedTheme === 'dark' ? '236, 246, 255' : '112, 168, 228';
+    const allowPassThrough = !isScoped || pileTargets.size > 1;
 
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
@@ -481,7 +639,14 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
 
             const arcDrop = borderArcDrop(localX, rect.width, rect.radiusLeft, rect.radiusRight);
             const col = Math.min(heights.length - 1, Math.max(0, Math.round(localX / SAMPLE_STEP)));
-            const surfaceY = rect.top + arcDrop + 0.8 - (heights[col] ?? 0) * retention;
+            const colHeight = heights[col] ?? 0;
+            const fillRatio = options.maxPileHeight > 0 ? colHeight / options.maxPileHeight : 0;
+
+            if (shouldFlakePassThrough(f.id, seed, allowPassThrough, fillRatio)) {
+              continue;
+            }
+
+            const surfaceY = rect.top + arcDrop + 0.8 - colHeight * retention;
 
             if (f.y >= surfaceY && f.y <= rect.top + arcDrop + 12) {
               if (Math.random() <= retention) {
@@ -528,9 +693,17 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
     rafId = requestAnimationFrame(tick);
   }
 
+  function canActivate(): boolean {
+    if (options.respectReducedMotion && prefersReducedMotion()) return false;
+    if (!isWithinDateWindow(options.activeWindow)) return false;
+    return true;
+  }
+
   function start(): void {
-    if (destroyed || running) return;
-    if (options.respectReducedMotion && prefersReducedMotion()) return;
+    if (destroyed) return;
+    desiredRunning = true;
+    if (running) return;
+    if (!canActivate()) return;
 
     running = true;
     measureBounds();
@@ -552,7 +725,7 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
     rafId = requestAnimationFrame(tick);
   }
 
-  function stop(): void {
+  function pause(): void {
     if (!running) return;
     running = false;
     if (rafId !== null) {
@@ -565,6 +738,11 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
     for (const target of frostTargets.values()) {
       target.canvas.style.opacity = '0';
     }
+  }
+
+  function stop(): void {
+    desiredRunning = false;
+    pause();
   }
 
   function toggle(nextEnabled?: boolean): boolean {
@@ -595,12 +773,69 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
     const prevTheme = options.theme;
     const prevFrost = options.frostIntensity;
     const prevMaxPile = options.maxPileHeight;
+    const prevPileSelector = options.pileSelector;
+    const prevFrostSelector = options.frostSelector;
 
-    options = { ...options, ...partial };
+    const presetSpecified = 'preset' in partial;
+    const nextPreset: SeasonalPreset = presetSpecified
+      ? (partial.preset ?? 'balanced')
+      : options.preset;
+    const presetDefaults = WINTER_SNOW_PRESETS[nextPreset];
+
+    options = {
+      ...options,
+      preset: nextPreset,
+      activeWindow:
+        'activeWindow' in partial ? (partial.activeWindow ?? null) : options.activeWindow,
+      density: resolvePresetField(
+        'density',
+        partial,
+        options.density,
+        presetDefaults,
+        presetSpecified,
+      ),
+      speed: resolvePresetField('speed', partial, options.speed, presetDefaults, presetSpecified),
+      wind: 'wind' in partial ? (partial.wind ?? 1) : options.wind,
+      maxPileHeight: resolvePresetField(
+        'maxPileHeight',
+        partial,
+        options.maxPileHeight,
+        presetDefaults,
+        presetSpecified,
+      ),
+      cornerInset: 'cornerInset' in partial ? (partial.cornerInset ?? 18) : options.cornerInset,
+      frostIntensity: resolvePresetField(
+        'frostIntensity',
+        partial,
+        options.frostIntensity,
+        presetDefaults,
+        presetSpecified,
+      ),
+      seedInitialPile:
+        'seedInitialPile' in partial ? (partial.seedInitialPile ?? true) : options.seedInitialPile,
+      pileSelector:
+        'pileSelector' in partial
+          ? (partial.pileSelector ?? DEFAULT_PILE_SELECTOR)
+          : options.pileSelector,
+      frostSelector:
+        'frostSelector' in partial
+          ? (partial.frostSelector ?? '[data-snow-frost]')
+          : options.frostSelector,
+      theme: 'theme' in partial ? (partial.theme ?? 'auto') : options.theme,
+      respectReducedMotion:
+        'respectReducedMotion' in partial
+          ? (partial.respectReducedMotion ?? true)
+          : options.respectReducedMotion,
+      zIndex: 'zIndex' in partial ? (partial.zIndex ?? 40) : options.zIndex,
+    };
+
     ensureFlakeCount(options.density, true);
 
-    if (snowCanvas && partial.zIndex !== undefined) {
+    if (snowCanvas && 'zIndex' in partial) {
       snowCanvas.style.zIndex = String(options.zIndex);
+    }
+    if (prevPileSelector !== options.pileSelector || prevFrostSelector !== options.frostSelector) {
+      syncTargets();
     }
     if (prevMaxPile !== options.maxPileHeight) {
       for (const entry of pileTargets.values()) {
@@ -614,6 +849,12 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
     }
     if (prevTheme !== options.theme || prevFrost !== options.frostIntensity) {
       renderAllFrost();
+    }
+
+    if (running && !canActivate()) {
+      pause();
+    } else if (!running && desiredRunning && canActivate()) {
+      start();
     }
   }
 

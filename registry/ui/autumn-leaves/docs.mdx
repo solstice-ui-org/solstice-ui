@@ -1,0 +1,25 @@
+## 架构设计
+
+Autumn Leaves 将植物矢量绘制与空气滑翔物理完整收敛在零依赖核心层，可在任意前端技术栈中直接复用：
+
+- **`@solstice-ui/core/autumn-leaves`**：纯 TypeScript Canvas 引擎，内置银杏扇叶、极简枫叶与桦叶三种程序化矢量轮廓及细叶脉，驱动钟摆式左右滑翔、侧倾角耦合旋转与间歇秋风阵风，并为浅色晴空与深色极夜表面分别校准琥珀橙、赭红与银杏金色阶。
+- **`@solstice-ui/react/autumn-leaves`**：轻量 React 适配层，提供 `<AutumnLeaves />` 组件与 `useAutumnLeaves()` Hook，支持通过 `storageKey` 在悬浮胶囊按钮、设置面板与多标签页之间实时同步开关偏好。
+
+## 圆角顶边切线贴合（`data-leaf-pile`）
+
+无需为卡片手动绑定 Ref，只需给任意容器加上 `data-leaf-pile`（或通用季节承载属性 `data-season-surface`）：
+
+- **真实圆角采样**：引擎实时读取目标元素的 CSS `borderTopLeftRadius` 与 `borderTopRightRadius`，通过 `borderArcDrop` 与 `borderArcTangent` 精确计算圆弧下沉高度与局部切线倾角。
+- **零悬空停留与自然滑落**：落叶在平顶与缓圆角肩部会顺着切线方向自然倾伏并紧贴 1px 边框（叠加圆弧弦高补偿，彻底消除悬空缝隙）；撞击陡峭竖向圆角（倾角超过约 43°）时则自动顺边滑开。
+- **克制的动态轮换**：每个承载元素默认最多停留 `maxRestingLeaves`（均衡预设为 12 片）落叶；当新落叶抵达或秋风阵风掠过时，最旧的叶片会轻扬旋落淡出，始终保持清爽的编辑级版面。
+
+## 氛围预设与节气窗口
+
+- **`preset` 预设档位**：提供 `subtle`（克制点缀）、`balanced`（均衡）与 `festive`（氛围感）三档预设；任意显式传入的 `density`、`speed`、`wind`、`maxRestingLeaves` 数值都会按需覆盖对应预设项。
+- **`activeWindow` 季节日期窗口**：传入如 `activeWindow={{ from: '09-22', to: '11-25' }}`（秋分至小雪），引擎会在窗口外自动保持静默待机，进入窗口期后自动启停，无需人工上下线。
+
+## 无障碍与性能规范
+
+- 默认遵守系统 `prefers-reduced-motion: reduce` 减少动态偏好，开启后不启动动画循环。
+- 浏览器标签页切到后台（`visibilitychange`）时自动暂停 `requestAnimationFrame`，切回前台平滑恢复。
+- 内置 `ResizeObserver`、`MutationObserver` 与被动 `scroll` 同步，调用 `destroy()` 时彻底解绑全部监听并移除 Canvas 节点。

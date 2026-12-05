@@ -3,13 +3,78 @@
 import {
   createWinterSnow,
   type FrostIntensity,
+  isWithinDateWindow,
+  readStoredBoolean,
+  type SeasonalDateWindow,
+  type SeasonalPreset,
+  subscribeStoredBoolean,
+  WINTER_SNOW_PRESETS,
   type WinterSnowController,
   type WinterSnowOptions,
+  type WinterSnowPresetConfig,
   type WinterSnowTheme,
+  writeStoredBoolean,
 } from '@solstice-ui/core/winter-snow';
-import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-export type { FrostIntensity, WinterSnowController, WinterSnowOptions, WinterSnowTheme };
+export type {
+  FrostIntensity,
+  SeasonalDateWindow,
+  SeasonalPreset,
+  WinterSnowController,
+  WinterSnowOptions,
+  WinterSnowPresetConfig,
+  WinterSnowTheme,
+};
+export { isWithinDateWindow, WINTER_SNOW_PRESETS };
+
+export interface UseSeasonalPreferenceReturn {
+  enabled: boolean;
+  setEnabled: (next: boolean) => void;
+  toggle: () => void;
+}
+
+/**
+ * Shared boolean preference hook backed by localStorage with same-tab and cross-tab sync.
+ * Ideal for pairing a Settings panel toggle with a floating seasonal pill via the same `storageKey`.
+ */
+export function useSeasonalPreference(
+  storageKey?: string,
+  defaultEnabled = true,
+): UseSeasonalPreferenceReturn {
+  const [enabled, setEnabledState] = useState<boolean>(defaultEnabled);
+  const isSelfWritingRef = useRef(false);
+
+  useEffect(() => {
+    if (!storageKey) return;
+    const stored = readStoredBoolean(storageKey);
+    if (stored !== null) {
+      setEnabledState(stored);
+    }
+    return subscribeStoredBoolean(storageKey, (nextValue) => {
+      if (isSelfWritingRef.current) return;
+      setEnabledState(nextValue);
+    });
+  }, [storageKey]);
+
+  const setEnabled = useCallback(
+    (next: boolean) => {
+      setEnabledState(next);
+      if (storageKey) {
+        isSelfWritingRef.current = true;
+        writeStoredBoolean(storageKey, next);
+        isSelfWritingRef.current = false;
+      }
+    },
+    [storageKey],
+  );
+
+  const toggle = useCallback(() => {
+    setEnabled(!enabled);
+  }, [enabled, setEnabled]);
+
+  return { enabled, setEnabled, toggle };
+}
 
 export interface UseWinterSnowOptions extends Omit<WinterSnowOptions, 'container'> {
   /** Ref to a bounding container. Omit for full-viewport snowfall. */
@@ -20,7 +85,7 @@ export interface UseWinterSnowOptions extends Omit<WinterSnowOptions, 'container
   defaultEnabled?: boolean;
   /** Callback fired when active state changes. */
   onEnabledChange?: (enabled: boolean) => void;
-  /** Optional localStorage key to remember the user's preference. */
+  /** Optional localStorage key to remember and sync the user's preference across components & tabs. */
   storageKey?: string;
 }
 
@@ -38,14 +103,16 @@ export function useWinterSnow({
   defaultEnabled = true,
   onEnabledChange,
   storageKey,
-  density = 85,
-  speed = 1,
+  preset,
+  activeWindow,
+  density,
+  speed,
   wind = 1,
-  maxPileHeight = 9.5,
+  maxPileHeight,
   cornerInset = 18,
-  frostIntensity = 'medium',
+  frostIntensity,
   seedInitialPile = true,
-  pileSelector = '[data-snow-pile]',
+  pileSelector = '[data-snow-pile], [data-season-surface]',
   frostSelector = '[data-snow-frost]',
   theme = 'auto',
   respectReducedMotion = true,
@@ -53,21 +120,38 @@ export function useWinterSnow({
 }: UseWinterSnowOptions = {}): UseWinterSnowReturn {
   const [uncontrolledEnabled, setUncontrolledEnabled] = useState<boolean>(defaultEnabled);
   const controllerRef = useRef<WinterSnowController | null>(null);
+  const isSelfWritingRef = useRef(false);
+  const onEnabledChangeRef = useRef(onEnabledChange);
+  onEnabledChangeRef.current = onEnabledChange;
+
   const enabled = controlledEnabled ?? uncontrolledEnabled;
 
-  // Hydrate persisted user preference on client mount when uncontrolled
+  const activeWindowFrom = activeWindow?.from;
+  const activeWindowTo = activeWindow?.to;
+  const normalizedWindow = useMemo<SeasonalDateWindow | null>(
+    () =>
+      activeWindowFrom !== undefined && activeWindowTo !== undefined
+        ? { from: activeWindowFrom, to: activeWindowTo }
+        : null,
+    [activeWindowFrom, activeWindowTo],
+  );
+
+  // Hydrate persisted user preference and keep same-tab / cross-tab toggles in sync
   useEffect(() => {
-    if (!storageKey || controlledEnabled !== undefined || typeof window === 'undefined') return;
-    try {
-      const stored = window.localStorage.getItem(storageKey);
-      if (stored === '0' || stored === 'false') {
-        setUncontrolledEnabled(false);
-      } else if (stored === '1' || stored === 'true') {
-        setUncontrolledEnabled(true);
+    if (!storageKey) return;
+    if (controlledEnabled === undefined) {
+      const stored = readStoredBoolean(storageKey);
+      if (stored !== null) {
+        setUncontrolledEnabled(stored);
       }
-    } catch {
-      // Ignore storage access errors in private browsing modes
     }
+    return subscribeStoredBoolean(storageKey, (nextValue) => {
+      if (isSelfWritingRef.current) return;
+      if (controlledEnabled === undefined) {
+        setUncontrolledEnabled(nextValue);
+      }
+      onEnabledChangeRef.current?.(nextValue);
+    });
   }, [storageKey, controlledEnabled]);
 
   const setEnabled = useCallback(
@@ -75,16 +159,14 @@ export function useWinterSnow({
       if (controlledEnabled === undefined) {
         setUncontrolledEnabled(next);
       }
-      if (storageKey && typeof window !== 'undefined') {
-        try {
-          window.localStorage.setItem(storageKey, next ? '1' : '0');
-        } catch {
-          // Ignore storage write errors
-        }
+      if (storageKey) {
+        isSelfWritingRef.current = true;
+        writeStoredBoolean(storageKey, next);
+        isSelfWritingRef.current = false;
       }
-      onEnabledChange?.(next);
+      onEnabledChangeRef.current?.(next);
     },
-    [controlledEnabled, onEnabledChange, storageKey],
+    [controlledEnabled, storageKey],
   );
 
   const toggle = useCallback(() => {
@@ -96,6 +178,8 @@ export function useWinterSnow({
   }, []);
 
   const latestConfigRef = useRef({
+    preset,
+    activeWindow: normalizedWindow,
     density,
     speed,
     wind,
@@ -105,8 +189,12 @@ export function useWinterSnow({
     theme,
     zIndex,
     enabled,
+    controlledEnabled,
+    storageKey,
   });
   latestConfigRef.current = {
+    preset,
+    activeWindow: normalizedWindow,
     density,
     speed,
     wind,
@@ -116,6 +204,8 @@ export function useWinterSnow({
     theme,
     zIndex,
     enabled,
+    controlledEnabled,
+    storageKey,
   };
 
   // Mount / unmount the underlying zero-dependency engine
@@ -123,6 +213,8 @@ export function useWinterSnow({
     const initial = latestConfigRef.current;
     const controller = createWinterSnow({
       container: containerRef?.current ?? null,
+      preset: initial.preset,
+      activeWindow: initial.activeWindow,
       density: initial.density,
       speed: initial.speed,
       wind: initial.wind,
@@ -138,7 +230,9 @@ export function useWinterSnow({
     });
 
     controllerRef.current = controller;
-    if (initial.enabled) {
+    const storedInitial =
+      initial.controlledEnabled === undefined ? readStoredBoolean(initial.storageKey) : null;
+    if (storedInitial ?? initial.enabled) {
       controller.start();
     }
 
@@ -151,6 +245,8 @@ export function useWinterSnow({
   // Sync live reactive options without recreating the canvas
   useEffect(() => {
     controllerRef.current?.updateOptions({
+      preset,
+      activeWindow: normalizedWindow,
       density,
       speed,
       wind,
@@ -160,7 +256,18 @@ export function useWinterSnow({
       theme,
       zIndex,
     });
-  }, [density, speed, wind, maxPileHeight, cornerInset, frostIntensity, theme, zIndex]);
+  }, [
+    preset,
+    normalizedWindow,
+    density,
+    speed,
+    wind,
+    maxPileHeight,
+    cornerInset,
+    frostIntensity,
+    theme,
+    zIndex,
+  ]);
 
   // Sync active play/pause state
   useEffect(() => {
@@ -207,7 +314,7 @@ export function WinterSnow({
     }
   }, [resetSignal, reset]);
 
-  if (!showToggle) return null;
+  if (!showToggle || !isWithinDateWindow(options.activeWindow)) return null;
 
   const hideText = toggleLabel?.hide ?? 'Hide snow';
   const showText = toggleLabel?.show ?? 'Show snow';
@@ -219,7 +326,7 @@ export function WinterSnow({
       onClick={toggle}
       aria-pressed={enabled}
       className={[
-        'solstice-snow-toggle z-50 inline-flex items-center gap-2 rounded-full border border-slate-900/10 bg-white/90 px-3.5 py-1.5 text-[13px] font-medium text-slate-900 shadow-sm backdrop-blur-md transition hover:bg-white hover:shadow active:scale-[0.97] dark:border-sky-100/15 dark:bg-slate-900/85 dark:text-slate-100 dark:hover:bg-slate-900',
+        'solstice-snow-toggle solstice-seasonal-toggle z-50 inline-flex items-center gap-2 rounded-full border border-slate-900/10 bg-white/90 px-3.5 py-1.5 text-[13px] font-medium text-slate-900 shadow-sm backdrop-blur-md transition hover:bg-white hover:shadow active:scale-[0.97] dark:border-sky-100/15 dark:bg-slate-900/85 dark:text-slate-100 dark:hover:bg-slate-900',
         positionClass,
         toggleClassName ?? '',
       ]

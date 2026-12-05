@@ -1,5 +1,6 @@
 /* Optional standalone stylesheet for non-Tailwind @solstice-ui/react npm consumers */
-.solstice-snow-toggle {
+.solstice-snow-toggle,
+.solstice-seasonal-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -18,18 +19,29 @@
   transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
-.solstice-snow-toggle:hover {
+.solstice-snow-toggle:hover,
+.solstice-seasonal-toggle:hover {
   background: #ffffff;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
 }
 
-.solstice-snow-toggle:active {
+.solstice-snow-toggle:active,
+.solstice-seasonal-toggle:active {
   transform: scale(0.97);
 }
 
 .dark .solstice-snow-toggle,
-[data-theme='dark'] .solstice-snow-toggle {
+[data-theme='dark'] .solstice-snow-toggle,
+.dark .solstice-seasonal-toggle,
+[data-theme='dark'] .solstice-seasonal-toggle {
   border-color: rgba(226, 238, 255, 0.14);
   background: rgba(19, 30, 46, 0.88);
   color: #ecf2fa;
+}
+
+.dark .solstice-snow-toggle:hover,
+[data-theme='dark'] .solstice-snow-toggle:hover,
+.dark .solstice-seasonal-toggle:hover,
+[data-theme='dark'] .solstice-seasonal-toggle:hover {
+  background: rgba(19, 30, 46, 0.96);
 }

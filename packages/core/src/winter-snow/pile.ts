@@ -329,9 +329,9 @@ export function drawSnowPile(
     grad.addColorStop(0.55, 'rgba(208, 230, 252, 0.78)');
     grad.addColorStop(1, 'rgba(182, 214, 246, 0.42)');
   } else {
-    grad.addColorStop(0, 'rgba(182, 215, 247, 0.82)');
-    grad.addColorStop(0.5, 'rgba(204, 228, 251, 0.85)');
-    grad.addColorStop(1, 'rgba(222, 239, 254, 0.78)');
+    grad.addColorStop(0, 'rgba(156, 198, 240, 0.88)');
+    grad.addColorStop(0.5, 'rgba(184, 217, 248, 0.92)');
+    grad.addColorStop(1, 'rgba(206, 230, 252, 0.86)');
   }
   ctx.fillStyle = grad;
   ctx.fill();
@@ -353,8 +353,8 @@ export function drawSnowPile(
   }
   if (lastTop) ctx.lineTo(lastTop.x, lastTop.y);
   ctx.strokeStyle =
-    resolvedTheme === 'dark' ? 'rgba(246, 251, 255, 0.62)' : 'rgba(146, 193, 240, 0.62)';
-  ctx.lineWidth = 0.9;
+    resolvedTheme === 'dark' ? 'rgba(246, 251, 255, 0.68)' : 'rgba(98, 158, 220, 0.82)';
+  ctx.lineWidth = resolvedTheme === 'dark' ? 0.9 : 1.05;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.stroke();

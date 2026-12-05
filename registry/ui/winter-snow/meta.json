@@ -1,7 +1,7 @@
 {
   "slug": "winter-snow",
   "title": "Winter Snow 冬日飘雪",
-  "description": "环境飘雪粒子、任意元素顶边 1D 高度场实时积雪与程序化边缘冰霜结晶，零依赖可声明式挂载。",
+  "description": "环境飘雪粒子、任意元素顶边 1D 高度场实时积雪与程序化边缘冰霜结晶，支持氛围预设、季节日期窗口自动启停与跨组件开关同步。",
   "category": "effect",
   "tags": ["canvas", "粒子", "季节动效", "零依赖"],
   "status": "stable",
@@ -19,19 +19,30 @@
   "registryDependencies": [],
   "controls": [
     {
+      "key": "preset",
+      "label": "氛围预设",
+      "type": "select",
+      "default": "balanced",
+      "options": [
+        { "label": "克制点缀", "value": "subtle" },
+        { "label": "均衡", "value": "balanced" },
+        { "label": "氛围感", "value": "festive" }
+      ]
+    },
+    {
       "key": "density",
       "label": "雪花密度",
       "type": "range",
-      "default": 90,
+      "default": 85,
       "min": 20,
       "max": 240,
-      "step": 10
+      "step": 5
     },
     {
       "key": "speed",
       "label": "下落速度",
       "type": "range",
-      "default": 1.1,
+      "default": 1,
       "min": 0.4,
       "max": 2.4,
       "step": 0.1,
@@ -78,6 +89,6 @@
   ],
   "accessibility": {
     "reducedMotion": "当系统开启 prefers-reduced-motion: reduce 时默认保持暂停，除非显式传入 respectReducedMotion={false}。",
-    "notes": "所有画布层均设置 pointer-events: none 与 aria-hidden=\"true\"；可选悬浮开关支持键盘焦点与 aria-pressed 状态。"
+    "notes": "所有画布层均设置 pointer-events: none 与 aria-hidden=\"true\"；可选悬浮开关支持键盘焦点、aria-pressed 状态与设置面板双向同步。"
   }
 }

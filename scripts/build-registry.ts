@@ -37,10 +37,82 @@ function collectSourceFiles(rootDir: string): string[] {
   return results.sort();
 }
 
-function rewriteReactImports(source: string, slug: string): string {
+const SHARED_CORE_DIR = join(REPO_ROOT, 'packages/core/src/shared');
+
+const RELATIVE_SHARED_IMPORT_RE = /(?:from|import)\s+['"](?:\.\.\/)+shared\/([^'"]+)['"]/g;
+const PACKAGE_SHARED_IMPORT_RE = /(?:from|import)\s+['"]@solstice-ui\/core\/shared\/([^'"]+)['"]/g;
+const RELATIVE_LOCAL_IMPORT_RE = /(?:from|import)\s+['"]\.\/([^'"]+)['"]/g;
+const LEAKED_PACKAGE_IMPORT_RE = /(?:from|import)\s*(?:\(\s*)?['"]@solstice-ui\/[^'"]+['"]/;
+
+function resolveSharedCoreFile(specifier: string, baseDir = SHARED_CORE_DIR): string | null {
+  const cleaned = specifier.replace(/\.(?:[cm]?ts|tsx|[cm]?js|jsx)$/, '');
+  const candidates = [
+    join(baseDir, `${cleaned}.ts`),
+    join(baseDir, `${cleaned}.tsx`),
+    join(baseDir, cleaned, 'index.ts'),
+    join(baseDir, specifier),
+  ];
+
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) {
+      return relative(SHARED_CORE_DIR, candidate).replaceAll('\\', '/');
+    }
+  }
+  return null;
+}
+
+function collectReferencedSharedFiles(sources: string[]): string[] {
+  const found = new Set<string>();
+  const queue: string[] = [];
+
+  const enqueueSpecifiers = (source: string, pattern: RegExp, baseDir = SHARED_CORE_DIR) => {
+    pattern.lastIndex = 0;
+    for (const match of source.matchAll(pattern)) {
+      const spec = match[1];
+      if (!spec) continue;
+      const rel = resolveSharedCoreFile(spec, baseDir);
+      if (rel && !found.has(rel)) {
+        found.add(rel);
+        queue.push(rel);
+      }
+    }
+  };
+
+  for (const source of sources) {
+    enqueueSpecifiers(source, RELATIVE_SHARED_IMPORT_RE);
+    enqueueSpecifiers(source, PACKAGE_SHARED_IMPORT_RE);
+  }
+
+  while (queue.length > 0) {
+    const rel = queue.shift();
+    if (!rel) continue;
+    const absPath = join(SHARED_CORE_DIR, rel);
+    const content = readFileSync(absPath, 'utf8');
+    const parentDir = resolve(absPath, '..');
+    enqueueSpecifiers(content, RELATIVE_LOCAL_IMPORT_RE, parentDir);
+    enqueueSpecifiers(content, RELATIVE_SHARED_IMPORT_RE);
+    enqueueSpecifiers(content, PACKAGE_SHARED_IMPORT_RE);
+  }
+
+  return Array.from(found).sort();
+}
+
+function rewriteSolsticeImports(source: string, coreSlug: string, assetSlug: string): string {
   return source
-    .replaceAll(`'@solstice-ui/core/${slug}'`, `'@/lib/solstice-ui/${slug}'`)
-    .replaceAll(`"@solstice-ui/core/${slug}"`, `"@/lib/solstice-ui/${slug}"`);
+    .replace(
+      /(['"])@solstice-ui\/core\/shared\/([^'"]+)\1/g,
+      (_match, quote: string, subPath: string) =>
+        `${quote}@/lib/solstice-ui/shared/${subPath}${quote}`,
+    )
+    .replace(
+      new RegExp(`(['"])@solstice-ui/core/${coreSlug}/([^'"]+)\\1`, 'g'),
+      (_match, quote: string, subPath: string) =>
+        `${quote}@/lib/solstice-ui/${assetSlug}/${subPath}${quote}`,
+    )
+    .replaceAll(`'@solstice-ui/core/${coreSlug}'`, `'@/lib/solstice-ui/${assetSlug}'`)
+    .replaceAll(`"@solstice-ui/core/${coreSlug}"`, `"@/lib/solstice-ui/${assetSlug}"`)
+    .replaceAll("'@solstice-ui/core'", `'@/lib/solstice-ui/${assetSlug}'`)
+    .replaceAll('"@solstice-ui/core"', `"@/lib/solstice-ui/${assetSlug}"`);
 }
 
 function main() {
@@ -52,20 +124,23 @@ function main() {
 
   for (const asset of uiAssets) {
     const files: ShadcnRegistryItem['files'] = [];
+    const scannedSources: string[] = [];
+    const coreSlug = asset.meta.adapters.core ?? asset.slug;
 
     // 1. Bundle pure TypeScript core files into user's lib/solstice-ui/<slug>/
     if (asset.meta.adapters.core) {
-      const coreSlug = asset.meta.adapters.core;
       const coreDir = join(REPO_ROOT, 'packages/core/src', coreSlug);
       const coreFiles = collectSourceFiles(coreDir);
 
       for (const absPath of coreFiles) {
         const rel = relative(coreDir, absPath).replaceAll('\\', '/');
+        const raw = readFileSync(absPath, 'utf8');
+        scannedSources.push(raw);
         files.push({
           path: `packages/core/src/${coreSlug}/${rel}`,
           target: `lib/solstice-ui/${asset.slug}/${rel}`,
           type: 'registry:lib',
-          content: readFileSync(absPath, 'utf8'),
+          content: rewriteSolsticeImports(raw, coreSlug, asset.slug),
         });
       }
     }
@@ -80,7 +155,8 @@ function main() {
       for (const absPath of reactFiles) {
         const rel = relative(reactDir, absPath).replaceAll('\\', '/');
         const raw = readFileSync(absPath, 'utf8');
-        const rewritten = rewriteReactImports(raw, asset.meta.adapters.core ?? asset.slug);
+        scannedSources.push(raw);
+        const rewritten = rewriteSolsticeImports(raw, coreSlug, asset.slug);
         const target = isSingleIndex
           ? `components/solstice-ui/${asset.slug}.tsx`
           : `components/solstice-ui/${asset.slug}/${rel}`;
@@ -91,6 +167,27 @@ function main() {
           type: 'registry:ui',
           content: rewritten,
         });
+      }
+    }
+
+    // 3. Automatically bundle referenced packages/core/src/shared/* helpers into lib/solstice-ui/shared/
+    const referencedShared = collectReferencedSharedFiles(scannedSources);
+    for (const sharedRel of referencedShared) {
+      const sharedAbsPath = join(SHARED_CORE_DIR, sharedRel);
+      files.push({
+        path: `packages/core/src/shared/${sharedRel}`,
+        target: `lib/solstice-ui/shared/${sharedRel}`,
+        type: 'registry:lib',
+        content: readFileSync(sharedAbsPath, 'utf8'),
+      });
+    }
+
+    // 4. Guardrail: ensure zero leaked @solstice-ui/* imports remain in emitted registry files
+    for (const file of files) {
+      if (LEAKED_PACKAGE_IMPORT_RE.test(file.content)) {
+        throw new Error(
+          `Registry item "${asset.slug}" has a leaked @solstice-ui/* import in "${file.target}"`,
+        );
       }
     }
 

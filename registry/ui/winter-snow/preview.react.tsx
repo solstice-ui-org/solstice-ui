@@ -1,11 +1,15 @@
 import {
   type FrostIntensity,
+  type SeasonalPreset,
+  WINTER_SNOW_PRESETS,
   WinterSnow,
+  type WinterSnowPresetConfig,
   type WinterSnowTheme,
 } from '@solstice-ui/react/winter-snow';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export interface WinterSnowPreviewProps {
+  preset?: SeasonalPreset;
   density?: number;
   speed?: number;
   wind?: number;
@@ -17,17 +21,83 @@ export interface WinterSnowPreviewProps {
 }
 
 export default function WinterSnowPreview({
-  density = 90,
-  speed = 1.1,
+  preset = 'balanced',
+  density,
+  speed,
   wind = 1,
-  maxPileHeight = 9.5,
-  frostIntensity = 'medium',
+  maxPileHeight,
+  frostIntensity,
   showToggle = true,
   theme = 'light',
   resetSignal = 0,
 }: WinterSnowPreviewProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const isDark = theme === 'dark';
+
+  // Switching `preset` applies the preset profile cleanly, while subsequent
+  // manual slider/select edits override only the adjusted field.
+  const [overrides, setOverrides] = useState<Partial<WinterSnowPresetConfig>>(() => {
+    const base = WINTER_SNOW_PRESETS[preset];
+    const initial: Partial<WinterSnowPresetConfig> = {};
+    if (density !== undefined && density !== base.density) initial.density = density;
+    if (speed !== undefined && speed !== base.speed) initial.speed = speed;
+    if (maxPileHeight !== undefined && maxPileHeight !== base.maxPileHeight) {
+      initial.maxPileHeight = maxPileHeight;
+    }
+    if (frostIntensity !== undefined && frostIntensity !== base.frostIntensity) {
+      initial.frostIntensity = frostIntensity;
+    }
+    return initial;
+  });
+
+  const prevPropsRef = useRef({
+    preset,
+    density,
+    speed,
+    maxPileHeight,
+    frostIntensity,
+    resetSignal,
+  });
+
+  useEffect(() => {
+    const prev = prevPropsRef.current;
+    if (prev.preset !== preset || prev.resetSignal !== resetSignal) {
+      setOverrides({});
+    } else {
+      const nextPatch: Partial<WinterSnowPresetConfig> = {};
+      let changed = false;
+      if (prev.density !== density && density !== undefined) {
+        nextPatch.density = density;
+        changed = true;
+      }
+      if (prev.speed !== speed && speed !== undefined) {
+        nextPatch.speed = speed;
+        changed = true;
+      }
+      if (prev.maxPileHeight !== maxPileHeight && maxPileHeight !== undefined) {
+        nextPatch.maxPileHeight = maxPileHeight;
+        changed = true;
+      }
+      if (prev.frostIntensity !== frostIntensity && frostIntensity !== undefined) {
+        nextPatch.frostIntensity = frostIntensity;
+        changed = true;
+      }
+      if (changed) {
+        setOverrides((curr) => ({ ...curr, ...nextPatch }));
+      }
+    }
+
+    prevPropsRef.current = {
+      preset,
+      density,
+      speed,
+      maxPileHeight,
+      frostIntensity,
+      resetSignal,
+    };
+  }, [preset, density, speed, maxPileHeight, frostIntensity, resetSignal]);
+
+  const effectiveFrost = overrides.frostIntensity ?? WINTER_SNOW_PRESETS[preset].frostIntensity;
 
   return (
     <div
@@ -40,11 +110,12 @@ export default function WinterSnowPreview({
     >
       <WinterSnow
         containerRef={stageRef}
-        density={density}
-        speed={speed}
+        preset={preset}
+        density={overrides.density}
+        speed={overrides.speed}
         wind={wind}
-        maxPileHeight={maxPileHeight}
-        frostIntensity={frostIntensity}
+        maxPileHeight={overrides.maxPileHeight}
+        frostIntensity={overrides.frostIntensity}
         showToggle={showToggle}
         toggleLabel={{ hide: '隐藏下雪', show: '开启下雪' }}
         theme={theme}
@@ -83,7 +154,7 @@ export default function WinterSnowPreview({
         </div>
 
         <div
-          data-snow-frost={frostIntensity}
+          data-snow-frost={effectiveFrost}
           className={[
             'relative overflow-hidden rounded-[16px] border px-4 pb-3 pt-3.5 transition-colors',
             isDark ? 'border-[#2B3F5B] bg-[#0F1927]' : 'border-[#D7E0EC] bg-white',

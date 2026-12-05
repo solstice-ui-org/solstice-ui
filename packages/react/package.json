@@ -14,7 +14,18 @@
   "bugs": {
     "url": "https://github.com/solstice-ui-org/solstice-ui/issues"
   },
-  "keywords": ["solstice-ui", "react", "tailwindcss", "shadcn", "animation", "snow"],
+  "keywords": [
+    "solstice-ui",
+    "react",
+    "tailwindcss",
+    "shadcn",
+    "animation",
+    "seasonal",
+    "snow",
+    "petals",
+    "fireflies",
+    "leaves"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -27,6 +38,18 @@
     "./winter-snow": {
       "types": "./dist/winter-snow/index.d.ts",
       "import": "./dist/winter-snow/index.js"
+    },
+    "./spring-petals": {
+      "types": "./dist/spring-petals/index.d.ts",
+      "import": "./dist/spring-petals/index.js"
+    },
+    "./summer-fireflies": {
+      "types": "./dist/summer-fireflies/index.d.ts",
+      "import": "./dist/summer-fireflies/index.js"
+    },
+    "./autumn-leaves": {
+      "types": "./dist/autumn-leaves/index.d.ts",
+      "import": "./dist/autumn-leaves/index.js"
     },
     "./styles.css": "./dist/styles.css"
   },

@@ -2,14 +2,59 @@
 
 Winter Snow 将渲染与物理计算彻底从 React 中抽离，可在任意技术栈中长期复用：
 
-- **`@solstice-ui/core/winter-snow`**：零依赖纯 TypeScript 引擎，负责高清 DPR 粒子画布、多目标 1D 高度场积雪（高斯沉积 + 邻域松弛平滑 + 圆角平滑收窄）以及确定性随机递归冰晶渲染。
-- **`@solstice-ui/react/winter-snow`**：极薄的 React 封装，提供 `<WinterSnow />` 组件与 `useWinterSnow()` Hook，内置可选 `localStorage` 开关记忆与 Tailwind 样式胶囊按钮。
+- **`@solstice-ui/core/winter-snow`**：零依赖纯 TypeScript 引擎，负责高清 DPR 粒子画布、多目标 1D 高度场积雪（高斯沉积 + 邻域松弛平滑 + 圆角贴合收窄）以及确定性随机递归冰晶渲染。
+- **`@solstice-ui/react/winter-snow`**：极薄的 React 封装，提供 `<WinterSnow />` 组件、`useWinterSnow()` 与 `useSeasonalPreference()` Hook，内置跨组件与跨标签页的 `localStorage` 开关同步。
+
+## 氛围预设与细粒度覆盖
+
+通过 `preset` 属性可一键切换整体视觉克制度，显式传入数值或冰霜参数时会精准覆盖预设默认值：
+
+- `subtle`（克制点缀）：轻盈不抢戏（密度 `46`、速度 `0.85×`、最大积雪 `5.5px`、轻霜 `light`），适合工具型应用常驻点缀。
+- `balanced`（均衡，默认）：自然清晰（密度 `85`、速度 `1×`、最大积雪 `9.5px`、适中 `medium`）。
+- `festive`（氛围感）：丰沛饱满（密度 `150`、速度 `1.25×`、最大积雪 `13px`、浓霜 `heavy`），适合节日专题页。
+
+## 季节日期窗口自动启停
+
+传入 `activeWindow`（`MM-DD` 闭区间，如 `{ from: '12-01', to: '01-01' }`）即可实现**季节日期窗口自动启停，如 12-01 至 01-01**：
+
+- 自动识别跨年区间（`from > to`），如 12 月 1 日至次年 1 月 1 日全天生效，1 月 2 日自动退出。
+- 窗口之外 `start()` 保持完全静默，`<WinterSnow />` 也不会渲染悬浮开关按钮，无需人工上下线。
+
+```tsx
+<WinterSnow
+  preset="subtle"
+  activeWindow={{ from: '12-01', to: '01-01' }}
+  storageKey="app-winter-snow"
+/>
+```
+
+## 设置页开关与悬浮胶囊双向同步
+
+当产品同时在「设置面板」和页面右上角「悬浮胶囊按钮」中提供季节动效开关时，只需让两者共享同一个 `storageKey`，即可通过 `useSeasonalPreference` 自动实现同标签页跨组件与跨标签页实时同步：
+
+```tsx
+import { WinterSnow, useSeasonalPreference } from '@solstice-ui/react/winter-snow';
+
+const STORAGE_KEY = 'app-winter-snow';
+
+export function SettingsSeasonRow() {
+  const { enabled, toggle } = useSeasonalPreference(STORAGE_KEY, true);
+  return (
+    <button type="button" aria-pressed={enabled} onClick={toggle}>
+      冬日飘雪：{enabled ? '已开启' : '已关闭'}
+    </button>
+  );
+}
+
+// 页面任意位置挂载，与设置开关自动保持同步
+<WinterSnow storageKey={STORAGE_KEY} preset="subtle" />;
+```
 
 ## 声明式挂载属性
 
 无需为每个需要积雪的元素手动绑定 Ref，只需给任意 DOM 节点加上两个 HTML 属性：
 
-- `data-snow-pile`：雪花落到该元素顶部边缘时会自动碰撞堆积出平滑起伏的雪堆，自动跟随窗口缩放和页面滚动。
+- `data-snow-pile`（或通用 `data-season-surface`）：雪花落到该元素顶部边缘时会自动沿真实 `border-radius` 圆角弧线碰撞堆积出平滑起伏的雪堆，自动跟随窗口缩放和页面滚动。
 - `data-snow-frost="light | medium | heavy"`：在带有 `position: relative; overflow: hidden` 的容器内边缘自动绘制程序化冰晶霜花，中心内容区保持通透可读。
 
 ## 无障碍与性能规范

@@ -1,0 +1,26 @@
+## 架构设计
+
+Spring Petals 延续 Solstice UI「核心引擎与框架解耦」的架构，将花瓣几何、3D 翻飞动力学与界面贴合算法完全独立于 React 之外：
+
+- **`@solstice-ui/core/spring-petals`**：零依赖纯 TypeScript Canvas 引擎，内置贝塞尔缺口樱花瓣轮廓、俯仰/偏航/滚转 3D 翻飞、柔和阵风与偶发旋流、真实圆角切线停驻算法，以及 `subtle` / `balanced` / `festive` 三档氛围预设。
+- **`@solstice-ui/react/spring-petals`**：极薄的 React 适配层，提供 `<SpringPetals />` 组件与 `useSpringPetals()` Hook，支持通过共享 `storageKey` 在设置面板开关与悬浮胶囊按钮之间实时同步（含跨标签页同步）。
+
+## 声明式挂载属性
+
+无需给业务卡片手动绑定 Ref，只需在任意 DOM 元素上添加属性即可建立物理交互：
+
+- `data-petal-rest`（或通用季节表面属性 `data-season-surface`）：实时读取元素计算后的 `borderTopLeftRadius` / `borderTopRightRadius`，飘落的樱瓣会沿圆角弧面切线方向轻柔贴合停驻；单个容器默认最多停驻 10–14 片，片刻后随春风轻扬离去或淡出，始终保持克制不杂乱。
+- `data-petal-glow="none | light | medium"`：在 `position: relative; overflow: hidden` 的容器边角叠加极轻柔的樱粉光晕与透薄花影，中心文字与交互区域保持完全清晰通透。
+
+## 季节日期窗口与预设
+
+支持通过 `activeWindow` 自动按花期启停，无需在节气结束后手动改代码上线：
+
+- 传入 `activeWindow={{ from: '03-15', to: '04-20' }}` 即可仅在每年 3 月 15 日至 4 月 20 日（含首尾）自动激活，窗口之外保持完全静默。
+- 传入 `preset="subtle" | "balanced" | "festive"` 快速切换密度、风速与樱晕层次，显式传入的数值参数会精准覆盖对应预设项。
+
+## 无障碍与性能规范
+
+- 默认遵循系统 `prefers-reduced-motion: reduce` 减少动态偏好。
+- 页面切入后台（`visibilitychange`）时自动暂停 `requestAnimationFrame` 循环，恢复前台后再续播。
+- 监听 `ResizeObserver`、`MutationObserver` 与被动 `scroll` 自动校准元素圆角边界；调用 `destroy()` 时彻底解绑全部监听器并移除注入的 Canvas 节点。

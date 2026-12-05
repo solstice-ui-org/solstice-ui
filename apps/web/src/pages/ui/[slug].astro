@@ -96,6 +96,26 @@ const groupedAssets = allAssets.reduce<Record<string, DiscoveredUiAsset[]>>((acc
     </aside>
 
     <article class="min-w-0 space-y-8">
+      <!-- 移动端紧凑组件切换栏 -->
+      <div class="flex flex-wrap gap-1.5 lg:hidden">
+        {
+          allAssets.map((item) => (
+            <a
+              href={`/ui/${item.slug}`}
+              aria-current={item.slug === asset.slug ? 'page' : undefined}
+              class:list={[
+                'rounded-lg border px-3 py-1 text-xs font-medium transition-colors',
+                item.slug === asset.slug
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)]',
+              ]}
+            >
+              {item.meta.title}
+            </a>
+          ))
+        }
+      </div>
+
       <header class="space-y-3">
         <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">
           <a href="/ui" class="hover:text-[var(--ink)]">组件</a>
@@ -113,14 +133,30 @@ const groupedAssets = allAssets.reduce<Record<string, DiscoveredUiAsset[]>>((acc
           {asset.meta.description}
         </p>
 
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          {
-            asset.meta.tags.map((tag) => (
-              <span class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-xs text-[var(--ink-secondary)]">
-                {tag}
-              </span>
-            ))
-          }
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            {
+              asset.meta.tags.map((tag) => (
+                <span class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-xs text-[var(--ink-secondary)]">
+                  {tag}
+                </span>
+              ))
+            }
+          </div>
+          <div class="flex items-center gap-3 text-xs text-[var(--ink-muted)]">
+            {
+              asset.meta.authors.map((author) => (
+                <a
+                  href={`https://github.com/${author.github}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="hover:text-[var(--ink)]"
+                >
+                  @{author.github}
+                </a>
+              ))
+            }
+          </div>
         </div>
       </header>
 
@@ -157,6 +193,25 @@ const groupedAssets = allAssets.reduce<Record<string, DiscoveredUiAsset[]>>((acc
           )
         }
       </section>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5 text-xs text-[var(--ink-muted)]">
+        <a
+          href={`https://github.com/solstice-ui-org/solstice-ui/tree/main/registry/ui/${asset.slug}`}
+          target="_blank"
+          rel="noreferrer"
+          class="hover:text-[var(--ink)]"
+        >
+          在 GitHub 上查看与编辑此资产文档
+        </a>
+        <a
+          href="https://github.com/solstice-ui-org/solstice-ui/issues/new/choose"
+          target="_blank"
+          rel="noreferrer"
+          class="hover:text-[var(--ink)]"
+        >
+          提交反馈或新需求
+        </a>
+      </div>
     </article>
   </div>
 </BaseLayout>

@@ -42,6 +42,14 @@ const iframeSrc = `/labs/${lab.slug}/${lab.meta.entry.replace(/^\.\//, '')}`;
 
       <div class="flex items-center gap-2.5">
         <a
+          href={`https://github.com/solstice-ui-org/solstice-ui/tree/main/apps/web/public/labs/${lab.slug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+        >
+          查看源码
+        </a>
+        <a
           href={`/lab/${lab.slug}?fullscreen=1`}
           target="_blank"
           rel="noopener noreferrer"

@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="页面未找到 — Solstice UI" description="你访问的页面不存在或已移动。">
+  <section class="mx-auto flex max-w-2xl flex-col items-start px-5 py-24 sm:px-8">
+    <p class="font-mono text-sm font-medium text-[var(--accent)]">404</p>
+    <h1 class="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)]">
+      页面未找到
+    </h1>
+    <p class="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+      这个路径不存在，或者对应资产已经改名。你可以返回首页，或者直接浏览组件库与创意实验室。
+    </p>
+    <div class="mt-7 flex flex-wrap items-center gap-3">
+      <a
+        href="/"
+        class="inline-flex items-center rounded-xl bg-[var(--ink)] px-4.5 py-2.5 text-sm font-medium text-[var(--surface)] transition-opacity hover:opacity-90"
+      >
+        返回首页
+      </a>
+      <a
+        href="/ui"
+        class="inline-flex items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4.5 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-subtle)]"
+      >
+        浏览组件库
+      </a>
+      <a
+        href="/lab"
+        class="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4.5 py-2.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+      >
+        创意实验室
+      </a>
+    </div>
+  </section>
+</BaseLayout>

@@ -80,23 +80,60 @@ const statusLabels: Record<string, string> = {
           <div class="relative z-10 grid gap-5 sm:grid-cols-2">
             <div>
               <p class="text-xs font-semibold text-[var(--ink)]">通过 shadcn CLI 一键复制源码</p>
-              <pre
-                class="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--ink)]"
-              ><code>npx shadcn@latest add {SITE_URL}/r/winter-snow.json</code></pre>
+              <div class="mt-2 flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
+                <code class="overflow-x-auto whitespace-nowrap text-xs text-[var(--ink)]">
+                  npx shadcn@latest add {SITE_URL}/r/winter-snow.json
+                </code>
+                <button
+                  type="button"
+                  data-copy-cmd={`npx shadcn@latest add ${SITE_URL}/r/winter-snow.json`}
+                  aria-label="复制 shadcn 安装命令"
+                  class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+                >
+                  复制
+                </button>
+              </div>
             </div>
             <div>
               <p class="text-xs font-semibold text-[var(--ink)]">
                 通过 npm 安装锁版本依赖（v{versions.react}）
               </p>
-              <pre
-                class="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--ink)]"
-              ><code>pnpm add @solstice-ui/react</code></pre>
+              <div class="mt-2 flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
+                <code class="overflow-x-auto whitespace-nowrap text-xs text-[var(--ink)]">
+                  pnpm add @solstice-ui/react
+                </code>
+                <button
+                  type="button"
+                  data-copy-cmd="pnpm add @solstice-ui/react"
+                  aria-label="复制 npm 安装命令"
+                  class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+                >
+                  复制
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </section>
+
+  <script is:inline>
+    (() => {
+      for (const btn of document.querySelectorAll('[data-copy-cmd]')) {
+        btn.addEventListener('click', async () => {
+          const text = btn.getAttribute('data-copy-cmd') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = '已复制';
+            setTimeout(() => {
+              btn.textContent = '复制';
+            }, 1600);
+          } catch {}
+        });
+      }
+    })();
+  </script>
 
   <!-- UI 资产库 -->
   <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8">

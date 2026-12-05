@@ -52,5 +52,24 @@ const { Content } = await render(work);
     <div class="solstice-prose mt-8 border-t border-[var(--border)] pt-6">
       <Content />
     </div>
+
+    <div class="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-6">
+      <a
+        href="/works"
+        class="text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+      >
+        返回作品列表
+      </a>
+      {
+        work.data.featuredAssets[0] && (
+          <a
+            href={`/ui/${work.data.featuredAssets[0]}`}
+            class="inline-flex items-center rounded-xl bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--surface)] transition-opacity hover:opacity-90"
+          >
+            打开对应组件在线调参
+          </a>
+        )
+      }
+    </div>
   </article>
 </BaseLayout>

@@ -1,14 +1,12 @@
 import {
   type FrostIntensity,
   type SeasonalPreset,
-  WINTER_SNOW_PRESETS,
   WinterSnow,
-  type WinterSnowPresetConfig,
-  type WinterSnowTheme,
 } from '@solstice-ui/react/winter-snow';
-import { useEffect, useRef, useState } from 'react';
+import type { UiPreviewComponentProps } from '@solstice-ui/registry-schema';
+import { useRef } from 'react';
 
-export interface WinterSnowPreviewProps {
+export interface WinterSnowPreviewProps extends UiPreviewComponentProps {
   preset?: SeasonalPreset;
   density?: number;
   speed?: number;
@@ -16,8 +14,6 @@ export interface WinterSnowPreviewProps {
   maxPileHeight?: number;
   frostIntensity?: FrostIntensity;
   showToggle?: boolean;
-  theme?: WinterSnowTheme;
-  resetSignal?: number;
 }
 
 export default function WinterSnowPreview({
@@ -29,145 +25,107 @@ export default function WinterSnowPreview({
   frostIntensity,
   showToggle = true,
   theme = 'light',
+  active = true,
+  surface = 'stage',
   resetSignal = 0,
 }: WinterSnowPreviewProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const isDark = theme === 'dark';
-
-  // Switching `preset` applies the preset profile cleanly, while subsequent
-  // manual slider/select edits override only the adjusted field.
-  const [overrides, setOverrides] = useState<Partial<WinterSnowPresetConfig>>(() => {
-    const base = WINTER_SNOW_PRESETS[preset];
-    const initial: Partial<WinterSnowPresetConfig> = {};
-    if (density !== undefined && density !== base.density) initial.density = density;
-    if (speed !== undefined && speed !== base.speed) initial.speed = speed;
-    if (maxPileHeight !== undefined && maxPileHeight !== base.maxPileHeight) {
-      initial.maxPileHeight = maxPileHeight;
-    }
-    if (frostIntensity !== undefined && frostIntensity !== base.frostIntensity) {
-      initial.frostIntensity = frostIntensity;
-    }
-    return initial;
-  });
-
-  const prevPropsRef = useRef({
-    preset,
-    density,
-    speed,
-    maxPileHeight,
-    frostIntensity,
-    resetSignal,
-  });
-
-  useEffect(() => {
-    const prev = prevPropsRef.current;
-    if (prev.preset !== preset || prev.resetSignal !== resetSignal) {
-      setOverrides({});
-    } else {
-      const nextPatch: Partial<WinterSnowPresetConfig> = {};
-      let changed = false;
-      if (prev.density !== density && density !== undefined) {
-        nextPatch.density = density;
-        changed = true;
-      }
-      if (prev.speed !== speed && speed !== undefined) {
-        nextPatch.speed = speed;
-        changed = true;
-      }
-      if (prev.maxPileHeight !== maxPileHeight && maxPileHeight !== undefined) {
-        nextPatch.maxPileHeight = maxPileHeight;
-        changed = true;
-      }
-      if (prev.frostIntensity !== frostIntensity && frostIntensity !== undefined) {
-        nextPatch.frostIntensity = frostIntensity;
-        changed = true;
-      }
-      if (changed) {
-        setOverrides((curr) => ({ ...curr, ...nextPatch }));
-      }
-    }
-
-    prevPropsRef.current = {
-      preset,
-      density,
-      speed,
-      maxPileHeight,
-      frostIntensity,
-      resetSignal,
-    };
-  }, [preset, density, speed, maxPileHeight, frostIntensity, resetSignal]);
-
-  const effectiveFrost = overrides.frostIntensity ?? WINTER_SNOW_PRESETS[preset].frostIntensity;
+  const isCard = surface === 'card';
 
   return (
     <div
       ref={stageRef}
       data-theme={theme}
       className={[
-        'relative flex min-h-[340px] w-full flex-col items-center justify-end overflow-hidden px-5 pt-20 pb-8 transition-colors sm:px-10',
-        isDark ? 'bg-[#0D1520] text-[#ECF2FA]' : 'bg-[#FFFFFF] text-[#142033]',
+        'relative flex w-full flex-col items-center justify-end overflow-hidden transition-colors',
+        isCard ? 'h-full px-5 pt-10 pb-5' : 'min-h-[360px] px-5 pt-20 pb-8 sm:px-10',
+        isDark
+          ? 'bg-gradient-to-br from-[#0A131E] via-[#101C2C] to-[#15253A] text-[#ECF2FA]'
+          : 'bg-gradient-to-br from-[#F8FBFF] via-[#EBF3FC] to-[#DFECF9] text-[#142033]',
       ].join(' ')}
     >
       <WinterSnow
         containerRef={stageRef}
+        enabled={isCard ? active : active ? undefined : false}
         preset={preset}
-        density={overrides.density}
-        speed={overrides.speed}
+        density={density ?? (isCard ? 60 : undefined)}
+        speed={speed}
         wind={wind}
-        maxPileHeight={overrides.maxPileHeight}
-        frostIntensity={overrides.frostIntensity}
-        showToggle={showToggle}
+        maxPileHeight={maxPileHeight ?? (isCard ? 8 : undefined)}
+        frostIntensity={frostIntensity}
+        showToggle={isCard ? false : showToggle}
         toggleLabel={{ hide: '隐藏下雪', show: '开启下雪' }}
         theme={theme}
         respectReducedMotion={false}
         resetSignal={resetSignal}
       />
 
-      <div className="relative z-10 mb-7 w-full max-w-[600px] space-y-2.5 pl-2 text-[14px]">
-        <div className="flex items-center gap-2.5 opacity-80">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#2463A6]" />
-          <span>任意添加 [data-snow-pile] 的元素顶部都会实时积雪</span>
+      {!isCard && (
+        <div className="relative z-10 mb-7 w-full max-w-[600px] space-y-2.5 pl-2 text-[14px]">
+          <div className="flex items-center gap-2.5 opacity-80">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#2463A6]" />
+            <span>任意添加 [data-snow-pile] 的元素顶部都会实时积雪</span>
+          </div>
+          <div className="flex items-center gap-2.5 opacity-75">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#7BB4ED]" />
+            <span>任意添加 [data-snow-frost] 的容器边缘都会自动结霜</span>
+          </div>
         </div>
-        <div className="flex items-center gap-2.5 opacity-75">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#7BB4ED]" />
-          <span>任意添加 [data-snow-frost] 的容器边缘都会自动结霜</span>
-        </div>
-      </div>
+      )}
 
       <div
         data-snow-pile=""
         className={[
-          'relative z-10 w-full max-w-[600px] rounded-[22px] border p-2 transition-colors',
+          'relative z-10 w-full rounded-[22px] border p-2 transition-colors',
+          isCard ? 'max-w-[440px]' : 'max-w-[600px]',
           isDark
-            ? 'border-[#25364E] bg-[#131E2E]/95 shadow-[0_6px_28px_rgba(0,0,0,0.35)]'
-            : 'border-[#E1E7F0] bg-[#F7F9FC] shadow-[0_4px_20px_rgba(20,32,51,0.05)]',
+            ? 'border-[#263952] bg-[#131F30]/92 shadow-[0_8px_28px_rgba(0,0,0,0.4)]'
+            : 'border-[#D9E5F4] bg-[#F8FBFE]/92 shadow-[0_6px_22px_rgba(36,99,166,0.08)]',
         ].join(' ')}
       >
         <div
           className={[
-            'flex items-center gap-4 px-3 pb-2 pt-0.5 text-xs',
+            'flex items-center justify-between gap-4 px-3 pb-2 pt-0.5 text-xs',
             isDark ? 'text-[#91A4BD]' : 'text-[#53657D]',
           ].join(' ')}
         >
-          <span>当前设备</span>
-          <span>solstice-ui</span>
+          <div className="flex items-center gap-3">
+            <span>冬日雪季 · 12-01 — 01-01</span>
+            <span className="hidden opacity-70 sm:inline">solstice-ui</span>
+          </div>
+          <span
+            className={[
+              'rounded-full px-2 py-0.5 text-[11px] font-medium',
+              isDark ? 'bg-[#192D46] text-[#9CC7F5]' : 'bg-[#EAF3FC] text-[#2463A6]',
+            ].join(' ')}
+          >
+            data-snow-pile
+          </span>
         </div>
 
         <div
-          data-snow-frost={effectiveFrost}
+          data-snow-frost={frostIntensity ?? 'medium'}
           className={[
             'relative overflow-hidden rounded-[16px] border px-4 pb-3 pt-3.5 transition-colors',
-            isDark ? 'border-[#2B3F5B] bg-[#0F1927]' : 'border-[#D7E0EC] bg-white',
+            isDark ? 'border-[#2D4361] bg-[#0F1927]/95' : 'border-[#DCE7F5] bg-white',
           ].join(' ')}
         >
           <p
-            className={['relative z-10 text-sm', isDark ? 'text-[#91A4BD]' : 'text-[#73849A]'].join(
-              ' ',
-            )}
+            className={[
+              'relative z-10 leading-relaxed',
+              isCard ? 'line-clamp-1 text-[13px]' : 'text-sm',
+              isDark ? 'text-[#91A4BD]' : 'text-[#73849A]',
+            ].join(' ')}
           >
             输入任何内容，@ 提及文件，/ 触发快捷操作
           </p>
-          <div className="relative z-10 mt-5 flex items-center justify-between text-xs">
+          <div
+            className={[
+              'relative z-10 flex items-center justify-between text-xs',
+              isCard ? 'mt-3.5' : 'mt-5',
+            ].join(' ')}
+          >
             <span
               className={['font-medium', isDark ? 'text-[#DCE8F8]' : 'text-[#203047]'].join(' ')}
             >

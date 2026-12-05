@@ -5,6 +5,9 @@
   "category": "effect",
   "tags": ["canvas", "粒子", "季节动效", "零依赖"],
   "status": "stable",
+  "order": 30,
+  "featured": true,
+  "addedAt": "2026-12-05",
   "authors": [
     {
       "name": "Solstice Contributors",
@@ -17,6 +20,16 @@
   },
   "dependencies": [],
   "registryDependencies": [],
+  "preview": {
+    "mode": "live",
+    "activation": "visible",
+    "stageTheme": "auto",
+    "backdrop": {
+      "light": "linear-gradient(155deg, #FFFBF5 0%, #FDF1E2 62%, #F7E2C9 100%)",
+      "dark": "linear-gradient(155deg, #151415 0%, #201A16 60%, #281F18 100%)"
+    },
+    "fullPageTrial": true
+  },
   "controls": [
     {
       "key": "preset",
@@ -45,7 +58,7 @@
       "default": 1,
       "min": 0.4,
       "max": 2.2,
-      "step": 0.1,
+      "step": 0.02,
       "unit": "×"
     },
     {
@@ -55,7 +68,7 @@
       "default": 1,
       "min": 0,
       "max": 2.5,
-      "step": 0.1,
+      "step": 0.05,
       "unit": "×"
     },
     {
@@ -73,6 +86,115 @@
       "label": "显示悬浮开关",
       "type": "boolean",
       "default": true
+    }
+  ],
+  "presetControlKey": "preset",
+  "presets": {
+    "subtle": {
+      "density": 16,
+      "speed": 0.82,
+      "wind": 0.85,
+      "maxRestingLeaves": 6
+    },
+    "balanced": {
+      "density": 28,
+      "speed": 1,
+      "wind": 1,
+      "maxRestingLeaves": 12
+    },
+    "festive": {
+      "density": 46,
+      "speed": 1.22,
+      "wind": 1.35,
+      "maxRestingLeaves": 18
+    }
+  },
+  "codeGen": {
+    "componentName": "AutumnLeaves",
+    "coreFactory": "createAutumnLeaves",
+    "omitDefaultProps": true,
+    "staticProps": {
+      "activeWindow": { "from": "09-22", "to": "11-25" },
+      "storageKey": "solstice-autumn-leaves"
+    },
+    "coreOmitProps": ["showToggle", "storageKey"],
+    "demoMarkup": "<div data-leaf-pile className=\"rounded-2xl border p-5\">\n  银杏与秋叶会沿圆角肩部切线方向自然贴合停驻，不遮挡内部内容。\n</div>"
+  },
+  "props": [
+    {
+      "name": "preset",
+      "type": "'subtle' | 'balanced' | 'festive'",
+      "default": "'balanced'",
+      "description": "一键切换克制点缀、均衡与氛围感三档密度、风感与停驻上限。",
+      "scope": "both"
+    },
+    {
+      "name": "activeWindow",
+      "type": "{ from: string; to: string } | null",
+      "default": "null",
+      "description": "MM-DD 节气日期窗口（支持跨年），窗口之外自动保持静默。",
+      "scope": "both"
+    },
+    {
+      "name": "density",
+      "type": "number",
+      "default": "28",
+      "description": "同屏银杏、枫叶与桦叶粒子数量。",
+      "scope": "both"
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "default": "1",
+      "description": "摆动滑翔与下坠的时间速率倍率。",
+      "scope": "both"
+    },
+    {
+      "name": "wind",
+      "type": "number",
+      "default": "1",
+      "description": "间歇秋风阵风与横向飘移强度倍率。",
+      "scope": "both"
+    },
+    {
+      "name": "maxRestingLeaves",
+      "type": "number",
+      "default": "12",
+      "description": "每个 [data-leaf-pile] 承载元素顶边同时停留的最大叶片数。",
+      "scope": "both"
+    },
+    {
+      "name": "theme",
+      "type": "'auto' | 'light' | 'dark'",
+      "default": "'auto'",
+      "description": "为浅色晴空与深色极夜界面自动校准琥珀橙、赭红与银杏金色阶。",
+      "scope": "both"
+    },
+    {
+      "name": "respectReducedMotion",
+      "type": "boolean",
+      "default": "true",
+      "description": "当系统开启 prefers-reduced-motion: reduce 时暂停渲染循环。",
+      "scope": "both"
+    },
+    {
+      "name": "containerRef",
+      "type": "RefObject<HTMLElement | null>",
+      "description": "将落叶画布限定在局部容器内；省略则覆盖全视口。",
+      "scope": "react"
+    },
+    {
+      "name": "storageKey",
+      "type": "string",
+      "description": "持久化并同步同页/跨标签页开关偏好的 localStorage 键名。",
+      "scope": "react"
+    },
+    {
+      "name": "showToggle",
+      "type": "boolean",
+      "default": "true",
+      "description": "是否展示右上角悬浮启停按钮。",
+      "scope": "react"
     }
   ],
   "accessibility": {

@@ -1,0 +1,82 @@
+---
+title: "安装与接入"
+description: "在 Next.js、Vite、Astro 或非 React 项目中通过 shadcn CLI 或 npm 接入 Solstice UI 组件与网页设计区块。"
+order: 20
+section: "入门"
+---
+
+## 方式一：通过 shadcn CLI 安装源码（推荐）
+
+如果你的项目已初始化 `shadcn/ui`（具备 `components.json` 与 `@/` 路径别名），可以直接执行任意资产详情页提供的 CLI 命令：
+
+```bash
+# 安装任意 UI 组件（自动打包零依赖 core + react 源码）
+pnpm dlx shadcn@latest add https://solstice-ui.pages.dev/r/winter-snow.json
+
+# 安装网页设计区块（自动一并拉取依赖的 shadcn 原语与 Solstice 组件）
+pnpm dlx shadcn@latest add https://solstice-ui.pages.dev/r/seasonal-product-hero.json
+```
+
+### 落盘路径说明（框架无关）
+
+为了同时兼容 Next.js、Vite、Astro 与 Remix，Solstice UI 所有资产均采用统一、框架无关的组件命名空间，不侵入你的应用路由目录：
+
+- 核心算法层：`lib/solstice-ui/<slug>/*.ts` 与 `lib/solstice-ui/shared/*.ts`
+- React 组件层：`components/solstice-ui/<slug>.tsx`
+- 网页设计与区块：`components/solstice-ui/blocks/<slug>.tsx`（多文件时位于 `components/solstice-ui/blocks/<slug>/`）
+
+## 方式二：通过 npm 包安装（React 项目）
+
+```bash
+pnpm add @solstice-ui/react
+```
+
+按子路径按需导入，天然支持 Tree-shaking：
+
+```tsx
+import { WinterSnow } from '@solstice-ui/react/winter-snow';
+
+export function App() {
+  return (
+    <main>
+      <WinterSnow
+        preset="subtle"
+        activeWindow={{ from: '12-01', to: '01-01' }}
+        storageKey="app-winter-snow"
+      />
+      <section data-snow-pile className="rounded-2xl border p-6">
+        任意圆角元素加上 data-snow-pile 即可自动沿弧线积雪
+      </section>
+    </main>
+  );
+}
+```
+
+### 未使用 Tailwind CSS 的项目
+
+`@solstice-ui/react` 默认面向 Tailwind CSS，但也内置了编译好的轻量样式表。非 Tailwind 项目只需在应用入口额外引入一次：
+
+```ts
+import '@solstice-ui/react/styles.css';
+```
+
+## 方式三：Vue / Svelte / 原生项目使用纯 TS 核心
+
+所有核心引擎均位于 `@solstice-ui/core`，**零第三方依赖、零 CSS 框架依赖**：
+
+```bash
+pnpm add @solstice-ui/core
+```
+
+```ts
+import { createSpringPetals } from '@solstice-ui/core/spring-petals';
+
+const controller = createSpringPetals({
+  preset: 'balanced',
+  activeWindow: { from: '03-15', to: '04-20' },
+});
+
+controller.start();
+// 组件卸载或路由离开时务必调用销毁方法，彻底解绑监听与画布
+// controller.destroy();
+```

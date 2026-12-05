@@ -1,37 +1,55 @@
 ---
 import { getCollection } from 'astro:content';
+import {
+  ASSET_STATUS_LABELS,
+  BLOCK_CATEGORY_LABELS,
+  formatBytesKb,
+  UI_CATEGORY_LABELS,
+} from '@solstice-ui/registry-schema';
+import BlockCardPreview from '../components/BlockCardPreview';
+import LiveCardPreview from '../components/LiveCardPreview';
 import SiteSeasonOverlay from '../components/SiteSeasonOverlay';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getLabExperiments, getPackageVersions, getUiAssets, SITE_URL } from '../lib/catalog';
+import {
+  getAssetCoverUrl,
+  getBlockAssets,
+  getLabExperiments,
+  getPackageVersions,
+  getUiAssetMetrics,
+  getUiAssets,
+  SITE_URL,
+} from '../lib/catalog';
 
-const uiAssets = getUiAssets();
-const labs = getLabExperiments();
-const works = await getCollection('works');
+const allUiAssets = getUiAssets();
+const featuredUi = allUiAssets.filter((item) => item.meta.featured);
+const uiAssets = (featuredUi.length > 0 ? featuredUi : allUiAssets).slice(0, 4);
+
+const allBlocks = getBlockAssets();
+const featuredBlocks = allBlocks.filter((item) => item.meta.featured);
+const blocks = (featuredBlocks.length > 0 ? featuredBlocks : allBlocks).slice(0, 4);
+
+const labs = getLabExperiments().slice(0, 3);
+const works = (await getCollection('works'))
+  .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id))
+  .slice(0, 2);
 const versions = getPackageVersions();
-
-const statusLabels: Record<string, string> = {
-  experimental: '实验性',
-  beta: '测试版',
-  stable: '稳定版',
-  deprecated: '已废弃',
-};
 ---
 
 <BaseLayout
-  title="Solstice UI — 开源前端交互动效引擎与组件资产库"
+  title="Solstice UI — 开源前端交互原语、网页设计与创意实验平台"
   activeNav="home"
 >
   <!-- Hero -->
-  <section class="mx-auto max-w-6xl px-5 pt-16 pb-12 sm:px-8 sm:pt-24">
+  <section class="mx-auto max-w-6xl px-5 pt-16 pb-12 sm:px-8 sm:pt-22">
     <div class="max-w-2xl">
       <h1
         class="text-[clamp(2.1rem,4.6vw,3.25rem)] leading-[1.15] font-semibold tracking-[-0.03em] text-[var(--ink)]"
       >
-        超越单一框架生命周期的前端交互原语。
+        超越单一框架生命周期的前端交互原语与网页设计资产库。
       </h1>
       <p class="mt-5 max-w-[60ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-        Solstice UI 是一个面向社区开放的四季氛围动效引擎、React 组件库与安全沙盒实验平台。同一份源码同时支持
-        shadcn CLI 一键复制源码与 npm 语义化版本依赖安装。
+        Solstice UI 汇聚零依赖纯 TypeScript 动效引擎、React 组件、原生对齐 shadcn 语义变量的响应式网页设计区块与安全沙盒创意实验。同一份源码支持
+        shadcn CLI 一键安装与 npm 语义化版本管理。
       </p>
 
       <div class="mt-7 flex flex-wrap items-center gap-3">
@@ -39,21 +57,19 @@ const statusLabels: Record<string, string> = {
           href="/ui"
           class="inline-flex items-center rounded-xl bg-[var(--ink)] px-4.5 py-2.5 text-sm font-medium text-[var(--surface)] transition-opacity hover:opacity-90"
         >
-          探索四季组件
+          探索组件资产
         </a>
         <a
-          href="/lab"
+          href="/designs"
           class="inline-flex items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4.5 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-subtle)]"
         >
-          逛逛创意实验室
+          浏览网页设计
         </a>
         <a
-          href="https://github.com/solstice-ui-org/solstice-ui"
-          target="_blank"
-          rel="noreferrer"
+          href="/docs"
           class="inline-flex items-center rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
         >
-          参与 GitHub 共建
+          阅读接入文档
         </a>
       </div>
     </div>
@@ -62,133 +78,232 @@ const statusLabels: Record<string, string> = {
     <SiteSeasonOverlay client:load siteUrl={SITE_URL} reactVersion={versions.react} />
   </section>
 
-  <!-- UI 资产库 -->
+  <!-- UI 资产库（实时缩略预览） -->
   <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8">
     <div class="mb-6 flex items-baseline justify-between gap-4">
       <div>
         <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">组件资产库</h2>
         <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-          零依赖纯 TypeScript 四季核心引擎 + Tailwind-first React 薄封装，原生支持 preset 预设与季节日期窗口。
+          零依赖纯 TypeScript 核心引擎 + Tailwind-first React 薄封装，每张卡片可直接预览实时物理交互。
         </p>
       </div>
-      <a href="/ui" class="text-sm font-medium text-[var(--accent)] hover:underline">查看全部</a>
+      <a href="/ui" class="shrink-0 text-sm font-medium text-[var(--accent)] hover:underline">
+        查看全部（{allUiAssets.length}）
+      </a>
     </div>
 
-    <div class="grid gap-5 sm:grid-cols-2">
+    <div class="grid gap-6 md:grid-cols-2">
       {
-        uiAssets.map((asset) => (
-          <a
-            href={`/ui/${asset.slug}`}
-            data-snow-pile=""
-            data-petal-rest=""
-            data-firefly-attract=""
-            data-leaf-pile=""
-            data-season-surface=""
-            class="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--border-strong)]"
-          >
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
-                  {asset.meta.title}
-                </h3>
-                <span class="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--ink-secondary)]">
-                  {statusLabels[asset.meta.status] ?? asset.meta.status}
-                </span>
-              </div>
-              <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                {asset.meta.description}
-              </p>
-            </div>
-            <div class="mt-5 flex flex-wrap gap-1.5">
-              {asset.meta.tags.map((tag) => (
-                <span class="rounded-md border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--ink-muted)]">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </a>
-        ))
-      }
-    </div>
-  </section>
-
-  <!-- 创意实验室 -->
-  <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-    <div class="mb-6 flex items-baseline justify-between gap-4">
-      <div>
-        <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">创意实验室</h2>
-        <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-          社区贡献的离线单文件 HTML / Canvas 实验，运行在严格隔离的安全沙盒中。
-        </p>
-      </div>
-      <a href="/lab" class="text-sm font-medium text-[var(--accent)] hover:underline">查看全部</a>
-    </div>
-
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        labs.map((lab) => (
-          <a
-            href={`/lab/${lab.slug}`}
-            class="group overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--border-strong)]"
-          >
-            <div class="aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[#07111f]">
-              <img
-                src={`/labs/${lab.slug}/${lab.meta.cover.replace(/^\.\//, '')}`}
-                alt={lab.meta.title}
-                loading="lazy"
-                class="h-full w-full object-cover"
+        uiAssets.map((asset) => {
+          const metrics = getUiAssetMetrics(asset);
+          const coverUrl = getAssetCoverUrl('ui', asset.slug, asset.meta.preview.cover);
+          return (
+            <a
+              href={`/ui/${asset.slug}`}
+              class="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--border-strong)]"
+            >
+              <LiveCardPreview
+                client:visible
+                slug={asset.slug}
+                title={asset.meta.title}
+                preview={asset.meta.preview}
+                coverUrl={coverUrl}
               />
-            </div>
-            <div class="p-4">
-              <h3 class="text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
-                {lab.meta.title}
-              </h3>
-              <p class="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                {lab.meta.description}
-              </p>
-            </div>
-          </a>
-        ))
+              <div class="flex flex-1 flex-col justify-between p-5">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
+                      {asset.meta.title}
+                    </h3>
+                    <span class="shrink-0 rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--ink-secondary)]">
+                      {ASSET_STATUS_LABELS[asset.meta.status]}
+                    </span>
+                  </div>
+                  <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    {asset.meta.description}
+                  </p>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3.5 text-xs text-[var(--ink-muted)]">
+                  <div class="flex items-center gap-2">
+                    <span class="font-medium text-[var(--ink-secondary)]">
+                      {UI_CATEGORY_LABELS[asset.meta.category]}
+                    </span>
+                    {metrics.coreGzipBytes && (
+                      <span class="rounded bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[11px]">
+                        Core {formatBytesKb(metrics.coreGzipBytes)}
+                      </span>
+                    )}
+                  </div>
+                  <span>
+                    {[asset.meta.adapters.core && 'Core', asset.meta.adapters.react && 'React']
+                      .filter(Boolean)
+                      .join(' + ')}
+                  </span>
+                </div>
+              </div>
+            </a>
+          );
+        })
       }
     </div>
   </section>
 
-  <!-- 作品与案例 -->
+  <!-- 网页设计与区块 -->
   {
-    works.length > 0 && (
+    blocks.length > 0 && (
       <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
         <div class="mb-6 flex items-baseline justify-between gap-4">
           <div>
-            <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">作品与案例</h2>
+            <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">
+              网页设计与区块
+            </h2>
             <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-              使用 Solstice 原语构建的完整交互界面与实践笔记。
+              基于标准 shadcn 语义变量构建的响应式页面区块与整页模板，详情页支持桌面 / 平板 / 手机真实视口切换。
             </p>
           </div>
-          <a href="/works" class="text-sm font-medium text-[var(--accent)] hover:underline">
-            查看全部
+          <a href="/designs" class="shrink-0 text-sm font-medium text-[var(--accent)] hover:underline">
+            查看全部（{allBlocks.length}）
           </a>
         </div>
 
-        <div class="grid gap-5 sm:grid-cols-2">
-          {works.map((work) => (
-            <a
-              href={`/works/${work.id}`}
-              class="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--border-strong)]"
-            >
-              <div class="flex items-center justify-between text-xs text-[var(--ink-muted)]">
-                <span>{work.data.year}</span>
-                <span>{work.data.tags.join(' / ')}</span>
-              </div>
-              <h3 class="mt-2 text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
-                {work.data.title}
-              </h3>
-              <p class="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                {work.data.summary}
-              </p>
-            </a>
-          ))}
+        <div class="grid gap-6 md:grid-cols-2">
+          {blocks.map((block) => (
+              <a
+                href={`/designs/${block.slug}`}
+                class="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--border-strong)]"
+              >
+                <BlockCardPreview
+                  client:visible
+                  slug={block.slug}
+                  title={block.meta.title}
+                  stageTheme={block.meta.preview.stageTheme}
+                />
+                <div class="flex flex-1 flex-col justify-between p-5">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <h3 class="text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
+                        {block.meta.title}
+                      </h3>
+                      <span class="shrink-0 rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--ink-secondary)]">
+                        {BLOCK_CATEGORY_LABELS[block.meta.category]}
+                      </span>
+                    </div>
+                    <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                      {block.meta.description}
+                    </p>
+                  </div>
+                  <div class="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3.5 text-xs text-[var(--ink-muted)]">
+                    <span>{block.meta.preview.fullPage ? '整页设计模板' : '页面区块'}</span>
+                    <span>shadcn CLI 一键安装</span>
+                  </div>
+                </div>
+              </a>
+            ))}
         </div>
       </section>
     )
   }
+
+  <!-- 创意实验室与作品案例 -->
+  <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+    <div class="grid gap-10 lg:grid-cols-2">
+      <!-- 创意实验室 -->
+      <div>
+        <div class="mb-5 flex items-baseline justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">创意实验室</h2>
+            <p class="mt-1 text-sm text-[var(--ink-secondary)]">
+              运行在三层安全沙盒中的离线 HTML / Canvas / WebGL 实验。
+            </p>
+          </div>
+          <a href="/lab" class="shrink-0 text-sm font-medium text-[var(--accent)] hover:underline">
+            查看全部
+          </a>
+        </div>
+
+        <div class="space-y-5">
+          {
+            labs.map((lab) => (
+              <a
+                href={`/lab/${lab.slug}`}
+                class="group block overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--border-strong)]"
+              >
+                <div class="aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[#07111f]">
+                  <img
+                    src={`/labs/${lab.slug}/${lab.meta.cover.replace(/^\.\//, '')}`}
+                    alt={lab.meta.title}
+                    loading="lazy"
+                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+                  />
+                </div>
+                <div class="p-5">
+                  <h3 class="text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
+                    {lab.meta.title}
+                  </h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    {lab.meta.description}
+                  </p>
+                </div>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- 作品与案例 -->
+      {
+        works.length > 0 && (
+          <div>
+            <div class="mb-5 flex items-baseline justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">
+                  作品与案例
+                </h2>
+                <p class="mt-1 text-sm text-[var(--ink-secondary)]">
+                  真实产品界面的原语组合实践与内嵌可交互演示。
+                </p>
+              </div>
+              <a
+                href="/works"
+                class="shrink-0 text-sm font-medium text-[var(--accent)] hover:underline"
+              >
+                查看全部
+              </a>
+            </div>
+
+            <div class="space-y-5">
+              {works.map((work) => (
+                <a
+                  href={`/works/${work.id}`}
+                  class="group block overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--border-strong)]"
+                >
+                  <div class="aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[#0E1826]">
+                    <img
+                      src={work.data.cover}
+                      alt={work.data.title}
+                      loading="lazy"
+                      class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+                    />
+                  </div>
+                  <div class="p-5">
+                    <div class="flex items-center justify-between text-xs text-[var(--ink-muted)]">
+                      <span>{work.data.year}</span>
+                      <span>{work.data.tags.join(' / ')}</span>
+                    </div>
+                    <h3 class="mt-2 text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
+                      {work.data.title}
+                    </h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                      {work.data.summary}
+                    </p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
 </BaseLayout>

@@ -8,3 +8,7 @@
   Access-Control-Allow-Origin: *
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
+
+/preview/*
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Content-Type-Options: nosniff

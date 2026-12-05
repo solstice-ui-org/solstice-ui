@@ -1,68 +1,66 @@
 ---
+import { UI_CATEGORY_LABELS } from '@solstice-ui/registry-schema';
+import CatalogBrowser, { type CatalogItemView } from '../../components/CatalogBrowser';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getUiAssets } from '../../lib/catalog';
+import { getAssetCoverUrl, getUiAssetMetrics, getUiAssets } from '../../lib/catalog';
 
 const assets = getUiAssets();
-const categoryLabels: Record<string, string> = {
-  effect: '视觉动效',
-  interaction: '交互原语',
-  layout: '布局组件',
-  utility: '基础工具',
-};
-const statusLabels: Record<string, string> = {
-  experimental: '实验性',
-  beta: '测试版',
-  stable: '稳定版',
-  deprecated: '已废弃',
-};
+
+const catalogItems: CatalogItemView[] = assets.map((asset) => {
+  const adapters = [
+    asset.meta.adapters.core && 'Core',
+    asset.meta.adapters.react && 'React',
+    asset.meta.adapters.vue && 'Vue',
+  ]
+    .filter(Boolean)
+    .join(' + ');
+
+  return {
+    slug: asset.slug,
+    href: `/ui/${asset.slug}`,
+    title: asset.meta.title,
+    description: asset.meta.description,
+    category: asset.meta.category,
+    categoryLabel: UI_CATEGORY_LABELS[asset.meta.category],
+    status: asset.meta.status,
+    tags: asset.meta.tags,
+    footerMeta: adapters,
+    coverUrl: getAssetCoverUrl('ui', asset.slug, asset.meta.preview.cover),
+    livePreview: asset.meta.preview,
+    metrics: getUiAssetMetrics(asset),
+  };
+});
 ---
 
 <BaseLayout
   title="组件资产库 — Solstice UI"
-  description="浏览 Solstice UI 零依赖 TypeScript 引擎与 Tailwind-first React 组件。"
+  description="浏览 Solstice UI 零依赖 TypeScript 引擎、交互原语与 Tailwind-first React 组件，每张卡片内置实时预览与体积标注。"
   activeNav="ui"
 >
   <section class="mx-auto max-w-6xl px-5 pt-14 pb-16 sm:px-8">
-    <div class="max-w-2xl">
-      <h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)]">组件资产库</h1>
-      <p class="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
-        所有资产均将纯 TypeScript 核心算法与框架封装彻底解耦，并从同一份源码同步发布至 npm 与静态
-        shadcn Registry。
-      </p>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="max-w-2xl">
+        <h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)]">组件资产库</h1>
+        <p class="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+          所有组件均将纯 TypeScript 核心算法与框架封装彻底解耦，并从同一份源码同步发布至 npm 与静态
+          shadcn Registry。每张卡片按视口懒加载实时预览，离屏自动暂停。
+        </p>
+      </div>
+      <a
+        href="/docs/authoring"
+        class="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+      >
+        贡献新组件
+      </a>
     </div>
 
-    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        assets.map((asset) => (
-          <a
-            href={`/ui/${asset.slug}`}
-            class="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--border-strong)]"
-          >
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
-                  {asset.meta.title}
-                </h2>
-                <span class="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--ink-secondary)]">
-                  {statusLabels[asset.meta.status] ?? asset.meta.status}
-                </span>
-              </div>
-              <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                {asset.meta.description}
-              </p>
-            </div>
-
-            <div class="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3.5 text-xs text-[var(--ink-muted)]">
-              <span>{categoryLabels[asset.meta.category] ?? asset.meta.category}</span>
-              <span>
-                {[asset.meta.adapters.core && 'Core', asset.meta.adapters.react && 'React']
-                  .filter(Boolean)
-                  .join(' + ')}
-              </span>
-            </div>
-          </a>
-        ))
-      }
+    <div class="mt-9">
+      <CatalogBrowser
+        client:load
+        items={catalogItems}
+        searchPlaceholder="搜索组件名称、特性或标签..."
+        emptyHint="没有找到匹配的组件，试试切换分类或清空搜索词。"
+      />
     </div>
   </section>
 </BaseLayout>

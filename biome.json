@@ -12,7 +12,8 @@
       "!**/dist",
       "!**/.astro",
       "!**/node_modules",
-      "!**/public/r"
+      "!**/public/r",
+      "!**/public/registry-media"
     ]
   },
   "formatter": {

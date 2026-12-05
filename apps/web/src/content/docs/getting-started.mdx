@@ -1,0 +1,28 @@
+---
+title: "快速开始"
+description: "了解 Solstice UI 的分层架构、双通道分发机制与四季氛围原语的核心设计理念。"
+order: 10
+section: "入门"
+---
+
+## 什么是 Solstice UI？
+
+Solstice UI 是一个面向社区长期演进的前端资产与网页设计平台，核心由四类标准化资产组成：
+
+- **组件与交互原语（`/ui`）**：将纯 TypeScript 核心物理/渲染算法放在 `@solstice-ui/core`（零运行时依赖），把薄框架封装放在 `@solstice-ui/react`，避免资产受单一前端框架生命周期束缚。
+- **网页设计与页面区块（`/designs`）**：原生对齐 `shadcn/ui` 语义变量（`bg-background`、`text-foreground`、`border-border` 等）的响应式首屏、导航、着陆页与业务区块，支持桌面 / 平板 / 手机隔离视口预览与一键安装。
+- **创意实验室（`/lab`）**：社区贡献的离线单文件 HTML / Canvas / WebGL 作品，在三层安全沙盒（`sandbox="allow-scripts"`、无 `allow-same-origin`、离线 CSP）中隔离运行。
+- **作品与案例（`/works`）**：真实产品界面的原语组合实践与正文内嵌可交互演示。
+
+## 两种使用方式，同一份源码
+
+不管你的团队偏好「把源码放进自己仓库深度定制」，还是偏好「通过 npm 语义化版本稳定升级」，Solstice UI 从同一份核心源码同步产出两个通道：
+
+1. **`shadcn CLI`（推荐用于二次定制与网页设计区块）**：直接将自包含的 TypeScript 引擎、共享工具和 React 组件源码拷贝到你的仓库（无黑盒 `@solstice-ui/*` 运行时依赖）。
+2. **`npm` / `pnpm` 包（推荐用于多项目锁版本复用）**：支持按需导入 `@solstice-ui/react/<slug>`，或非 React 项目（Vue / Svelte / 原生 HTML）直接安装零依赖的 `@solstice-ui/core`。
+
+## 下一步
+
+- 查看 [安装与接入](/docs/installation)，了解 `shadcn CLI`、Tailwind v4 / 非 Tailwind（`styles.css`）以及非 React 项目的完整配置。
+- 阅读 [无障碍与性能规范](/docs/accessibility)，了解 `prefers-reduced-motion`、页签失焦自动暂停与离屏资源回收机制。
+- 想给社区贡献组件、网页设计或实验室作品？请阅读 [资产贡献规范](/docs/authoring)。

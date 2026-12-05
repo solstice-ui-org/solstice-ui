@@ -1,0 +1,12 @@
+## 设计结构
+
+该区块示范了如何将 **shadcn/ui 语义变量布局** 与 **Solstice UI 声明式季节动效** 组合为一页可直接投产的产品首屏：
+
+- **顶栏导航**：半透明毛玻璃底栏，内置「关闭/开启飘雪」即时切换按钮，窄屏下自动折叠非核心链接。
+- **非对称双栏英雄区**：左侧聚焦编辑风标题与核心指标基线，右侧承载带 `data-snow-pile` 与 `data-snow-frost="light"` 的交互指令卡，点击场景胶囊可实时切换命令输出。
+- **底部三栏细线能力带**：使用 `divide-border` 细线分割而非重复阴影卡片，保持清爽耐看的版面呼吸感。
+
+## 主题与二次定制
+
+- 所有色值均通过 `bg-background`、`text-foreground`、`bg-card`、`border-border`、`bg-primary` 等标准 shadcn 语义 Token 表达，装入你的项目后会自动继承现有明暗主题。
+- 你可以把区块内的 `<WinterSnow />` 替换为 `<SpringPetals />`、`<AutumnLeaves />` 或 `<SummerFireflies />`，只需保留 `data-season-surface` 即可无缝切换整页季节氛围。

@@ -5,6 +5,9 @@
   "category": "effect",
   "tags": ["canvas", "粒子", "季节动效", "零依赖"],
   "status": "stable",
+  "order": 40,
+  "featured": true,
+  "addedAt": "2026-12-05",
   "authors": [
     {
       "name": "Solstice Contributors",
@@ -17,6 +20,16 @@
   },
   "dependencies": [],
   "registryDependencies": [],
+  "preview": {
+    "mode": "live",
+    "activation": "visible",
+    "stageTheme": "auto",
+    "backdrop": {
+      "light": "linear-gradient(155deg, #F8FBFF 0%, #EBF3FC 62%, #DFECF9 100%)",
+      "dark": "linear-gradient(155deg, #0A131E 0%, #101C2C 60%, #15253A 100%)"
+    },
+    "fullPageTrial": true
+  },
   "controls": [
     {
       "key": "preset",
@@ -36,7 +49,7 @@
       "default": 85,
       "min": 20,
       "max": 240,
-      "step": 5
+      "step": 1
     },
     {
       "key": "speed",
@@ -45,7 +58,7 @@
       "default": 1,
       "min": 0.4,
       "max": 2.4,
-      "step": 0.1,
+      "step": 0.05,
       "unit": "×"
     },
     {
@@ -85,6 +98,122 @@
       "label": "显示悬浮开关",
       "type": "boolean",
       "default": true
+    }
+  ],
+  "presetControlKey": "preset",
+  "presets": {
+    "subtle": {
+      "density": 46,
+      "speed": 0.85,
+      "maxPileHeight": 5.5,
+      "frostIntensity": "light"
+    },
+    "balanced": {
+      "density": 85,
+      "speed": 1,
+      "maxPileHeight": 9.5,
+      "frostIntensity": "medium"
+    },
+    "festive": {
+      "density": 150,
+      "speed": 1.25,
+      "maxPileHeight": 13,
+      "frostIntensity": "heavy"
+    }
+  },
+  "codeGen": {
+    "componentName": "WinterSnow",
+    "coreFactory": "createWinterSnow",
+    "omitDefaultProps": true,
+    "staticProps": {
+      "activeWindow": { "from": "12-01", "to": "01-01" },
+      "storageKey": "solstice-winter-snow"
+    },
+    "coreOmitProps": ["showToggle", "storageKey"],
+    "demoMarkup": "<div data-snow-pile className=\"rounded-2xl border p-4\">\n  <div data-snow-frost=\"medium\" className=\"relative overflow-hidden rounded-xl p-4\">\n    原有内容保持完全可交互，下雪与结霜层不拦截任何点击事件。\n  </div>\n</div>"
+  },
+  "props": [
+    {
+      "name": "preset",
+      "type": "'subtle' | 'balanced' | 'festive'",
+      "default": "'balanced'",
+      "description": "一键切换克制点缀、均衡与节日氛围三档雪花密度、积雪厚度与结霜浓度。",
+      "scope": "both"
+    },
+    {
+      "name": "activeWindow",
+      "type": "{ from: string; to: string } | null",
+      "default": "null",
+      "description": "MM-DD 季节日期窗口（自动识别跨年区间如 12-01 至 01-01），窗口外保持静默。",
+      "scope": "both"
+    },
+    {
+      "name": "density",
+      "type": "number",
+      "default": "85",
+      "description": "环境飘雪粒子数量，显式传入覆盖 preset 默认值。",
+      "scope": "both"
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "default": "1",
+      "description": "雪花下落速率倍率。",
+      "scope": "both"
+    },
+    {
+      "name": "wind",
+      "type": "number",
+      "default": "1",
+      "description": "水平微风摆动强度倍率。",
+      "scope": "both"
+    },
+    {
+      "name": "maxPileHeight",
+      "type": "number",
+      "default": "9.5",
+      "description": "[data-snow-pile] 顶边 1D 高度场积雪的最大峰值厚度（像素）。",
+      "scope": "both"
+    },
+    {
+      "name": "frostIntensity",
+      "type": "'none' | 'light' | 'medium' | 'heavy'",
+      "default": "'medium'",
+      "description": "[data-snow-frost] 容器内边缘程序化冰晶结霜的浓度档位。",
+      "scope": "both"
+    },
+    {
+      "name": "theme",
+      "type": "'auto' | 'light' | 'dark'",
+      "default": "'auto'",
+      "description": "浅色界面使用清透冰蓝雪色，深色界面切换为半透雪白结晶。",
+      "scope": "both"
+    },
+    {
+      "name": "respectReducedMotion",
+      "type": "boolean",
+      "default": "true",
+      "description": "当系统开启 prefers-reduced-motion: reduce 时自动暂停动画。",
+      "scope": "both"
+    },
+    {
+      "name": "containerRef",
+      "type": "RefObject<HTMLElement | null>",
+      "description": "限定飘雪与积雪作用在指定容器内；省略则覆盖全视口。",
+      "scope": "react"
+    },
+    {
+      "name": "storageKey",
+      "type": "string",
+      "description": "通过 useSeasonalPreference 持久化并跨组件/跨标签页同步开关状态。",
+      "scope": "react"
+    },
+    {
+      "name": "showToggle",
+      "type": "boolean",
+      "default": "true",
+      "description": "是否渲染右上角轻量悬浮启停胶囊。",
+      "scope": "react"
     }
   ],
   "accessibility": {

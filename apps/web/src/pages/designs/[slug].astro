@@ -1,0 +1,231 @@
+---
+import { ASSET_STATUS_LABELS, BLOCK_CATEGORY_LABELS } from '@solstice-ui/registry-schema';
+import type { DiscoveredBlockAsset } from '@solstice-ui/registry-schema/node';
+import BlockViewportFrame from '../../components/BlockViewportFrame';
+import CodeTabs from '../../components/CodeTabs.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  getAssetCoverUrl,
+  getBlockAssets,
+  getBlockAssetSourceTabs,
+  SITE_URL,
+} from '../../lib/catalog';
+
+export function getStaticPaths() {
+  const blocks = getBlockAssets();
+  return blocks.map((block, index) => ({
+    params: { slug: block.slug },
+    props: {
+      block,
+      allBlocks: blocks,
+      prevBlock: index > 0 ? blocks[index - 1] : null,
+      nextBlock: index < blocks.length - 1 ? blocks[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  block: DiscoveredBlockAsset;
+  allBlocks: DiscoveredBlockAsset[];
+  prevBlock: DiscoveredBlockAsset | null;
+  nextBlock: DiscoveredBlockAsset | null;
+}
+
+const { block, allBlocks, prevBlock, nextBlock } = Astro.props;
+const sourceTabs = getBlockAssetSourceTabs(block);
+const ogImage = getAssetCoverUrl('blocks', block.slug, block.meta.preview.cover);
+
+const docsModules = import.meta.glob<{ default: any }>('../../../../registry/blocks/*/docs.mdx', {
+  eager: true,
+});
+const docsEntry = Object.entries(docsModules).find(([path]) =>
+  path.endsWith(`/registry/blocks/${block.slug}/docs.mdx`),
+);
+const DocsContent = docsEntry?.[1]?.default;
+
+const solsticeDeps = block.meta.registryDependencies
+  .filter((dep) => dep.startsWith('solstice:'))
+  .map((dep) => dep.slice('solstice:'.length));
+const shadcnDeps = block.meta.registryDependencies.filter((dep) => !dep.startsWith('solstice:'));
+---
+
+<BaseLayout
+  title={`${block.meta.title} — 网页设计 — Solstice UI`}
+  description={block.meta.description}
+  activeNav="designs"
+  ogImage={ogImage}
+>
+  <article class="mx-auto max-w-[1380px] space-y-8 px-5 pt-10 pb-16 sm:px-8">
+    <div class="mx-auto max-w-6xl space-y-4">
+      {
+        allBlocks.length > 1 && (
+          <div class="flex flex-wrap gap-1.5">
+            {allBlocks.map((item) => (
+              <a
+                href={`/designs/${item.slug}`}
+                aria-current={item.slug === block.slug ? 'page' : undefined}
+                class:list={[
+                  'rounded-lg border px-3 py-1 text-xs font-medium transition-colors',
+                  item.slug === block.slug
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)]',
+                ]}
+              >
+                {item.meta.title}
+              </a>
+            ))}
+          </div>
+        )
+      }
+
+      <header class="space-y-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">
+          <a href="/designs" class="hover:text-[var(--ink)]">设计</a>
+          <span>/</span>
+          <span>{BLOCK_CATEGORY_LABELS[block.meta.category]}</span>
+          <span class="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5">
+            {ASSET_STATUS_LABELS[block.meta.status]}
+          </span>
+        </div>
+
+        <h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)]">
+          {block.meta.title}
+        </h1>
+        <p class="max-w-[70ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+          {block.meta.description}
+        </p>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            {
+              solsticeDeps.map((depSlug) => (
+                <a
+                  href={`/ui/${depSlug}`}
+                  class="rounded-md border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)] hover:underline"
+                >
+                  组合组件：{depSlug}
+                </a>
+              ))
+            }
+            {
+              shadcnDeps.map((primitive) => (
+                <span class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-xs text-[var(--ink-secondary)]">
+                  shadcn/{primitive}
+                </span>
+              ))
+            }
+            {
+              block.meta.tags.map((tag) => (
+                <span class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-xs text-[var(--ink-muted)]">
+                  {tag}
+                </span>
+              ))
+            }
+          </div>
+
+          <div class="flex items-center gap-3 text-xs text-[var(--ink-muted)]">
+            {
+              block.meta.authors.map((author) => (
+                <a
+                  href={`https://github.com/${author.github}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="hover:text-[var(--ink)]"
+                >
+                  @{author.github}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </header>
+    </div>
+
+    <!-- 宽版隔离视口舞台（保证桌面模式触发真实 lg/xl 响应式断点） -->
+    <BlockViewportFrame client:load meta={block.meta} siteUrl={SITE_URL} />
+
+    <div class="mx-auto max-w-6xl space-y-8">
+      <section class="space-y-3">
+        <h2 class="text-lg font-semibold tracking-[-0.015em] text-[var(--ink)]">区块源码</h2>
+        <CodeTabs tabs={sourceTabs} />
+      </section>
+
+      {
+        DocsContent && (
+          <section class="solstice-prose border-t border-[var(--border)] pt-6">
+            <DocsContent />
+          </section>
+        )
+      }
+
+      <section class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <h2 class="text-sm font-semibold text-[var(--ink)]">无障碍与降级保障</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+          {block.meta.accessibility.reducedMotion}
+        </p>
+        {
+          block.meta.accessibility.notes && (
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--ink-muted)]">
+              {block.meta.accessibility.notes}
+            </p>
+          )
+        }
+      </section>
+
+      {
+        (prevBlock || nextBlock) && (
+          <nav
+            aria-label="设计区块上下篇导航"
+            class="grid gap-3 border-t border-[var(--border)] pt-6 sm:grid-cols-2"
+          >
+            {prevBlock ? (
+              <a
+                href={`/designs/${prevBlock.slug}`}
+                class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--border-strong)]"
+              >
+                <span class="block text-[11px] text-[var(--ink-muted)]">上一个设计</span>
+                <span class="mt-1 block text-sm font-medium text-[var(--ink)]">
+                  {prevBlock.meta.title}
+                </span>
+              </a>
+            ) : (
+              <div />
+            )}
+            {nextBlock ? (
+              <a
+                href={`/designs/${nextBlock.slug}`}
+                class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-right transition-colors hover:border-[var(--border-strong)]"
+              >
+                <span class="block text-[11px] text-[var(--ink-muted)]">下一个设计</span>
+                <span class="mt-1 block text-sm font-medium text-[var(--ink)]">
+                  {nextBlock.meta.title}
+                </span>
+              </a>
+            ) : (
+              <div />
+            )}
+          </nav>
+        )
+      }
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5 text-xs text-[var(--ink-muted)]">
+        <a
+          href={`https://github.com/solstice-ui-org/solstice-ui/tree/main/registry/blocks/${block.slug}`}
+          target="_blank"
+          rel="noreferrer"
+          class="hover:text-[var(--ink)]"
+        >
+          在 GitHub 上查看与编辑此区块源码
+        </a>
+        <a
+          href="https://github.com/solstice-ui-org/solstice-ui/issues/new/choose"
+          target="_blank"
+          rel="noreferrer"
+          class="hover:text-[var(--ink)]"
+        >
+          提交反馈或设计提案
+        </a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

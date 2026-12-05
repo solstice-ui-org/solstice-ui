@@ -1,0 +1,26 @@
+---
+title: "无障碍与性能规范"
+description: "Solstice UI 在减少动态偏好、离屏暂停、键盘可达性与零泄漏清理方面的强制工程标准。"
+order: 40
+section: "贡献与架构"
+---
+
+## 四项默认性能与礼貌准则
+
+前端动效与氛围装饰必须「克制且可退出」，Solstice UI 在平台层和核心引擎层共同落实以下规范：
+
+1. **默认尊重 `prefers-reduced-motion: reduce`**
+   - 所有持续性动效引擎默认监听并遵守系统减少动态偏好；开启减少动态时画布自动静默。
+   - 组件列表页的 `<LiveCardPreview>` 同样遵循此规则，自动切换为静态呈现。
+2. **后台页签与离屏自动休眠**
+   - 核心引擎监听 `document.visibilitychange`，浏览器切至后台时自动暂停 `requestAnimationFrame`，切回前台平滑恢复。
+   - 资产目录页卡片内置 `IntersectionObserver`：只有进入视口附近的卡片才按需动态加载缩略组件，滚出视口立即暂停动画，保证目录扩展到上百个资产时页面依然流畅。
+3. **不拦截原有业务交互**
+   - 所有装饰画布强制设置 `pointer-events: none` 与 `aria-hidden="true"`，输入框焦点、文本选择、点击与快捷键保持原样不受干扰。
+   - 可选的悬浮启停按钮均具备清晰键盘焦点框（`focus-visible`）、`aria-pressed` 状态，并支持通过 `storageKey` 持久化与跨标签页同步用户关闭偏好。
+4. **彻底的资源销毁与零内存泄漏**
+   - 每个核心控制器的 `destroy()` 方法必须完整解绑 `ResizeObserver`、`MutationObserver`、`scroll` / `pointer` 监听器，并从 DOM 中移除自建的 `<canvas>` 节点。
+
+## CI 强制声明要求
+
+所有 `ui` 与 `blocks` 资产的 `meta.json` 都必须填写 `accessibility.reducedMotion` 字段，否则 `pnpm validate:assets` 会直接阻断合并，确保每一项公开资产的无障碍表现清晰可查。

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FBFF" />
+      <stop offset="55%" stop-color="#EFF5FC" />
+      <stop offset="100%" stop-color="#E6EFF9" />
+    </linearGradient>
+    <linearGradient id="snowPile" x1="428" y1="142" x2="736" y2="142" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DCEBFA" />
+      <stop offset="50%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E3EFFB" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bg)" />
+
+  <!-- Subtle falling snow dots -->
+  <g fill="#7EB4E8" opacity="0.45">
+    <circle cx="96" cy="92" r="2.4" />
+    <circle cx="212" cy="76" r="1.8" />
+    <circle cx="348" cy="112" r="2.2" />
+    <circle cx="468" cy="84" r="2.6" />
+    <circle cx="590" cy="68" r="2" />
+    <circle cx="694" cy="96" r="2.4" />
+    <circle cx="742" cy="148" r="1.8" />
+    <circle cx="520" cy="116" r="2" />
+    <circle cx="152" cy="164" r="1.8" />
+  </g>
+
+  <!-- Browser frame top header -->
+  <rect x="44" y="34" width="712" height="432" rx="18" fill="#FFFFFF" stroke="#D5E0EE" stroke-width="1.5" />
+  <line x1="44" y1="84" x2="756" y2="84" stroke="#E4ECF6" stroke-width="1.2" />
+
+  <!-- Top bar content -->
+  <rect x="70" y="51" width="18" height="18" rx="5" fill="#142033" />
+  <rect x="96" y="55" width="74" height="10" rx="5" fill="#142033" />
+  <rect x="196" y="56" width="40" height="8" rx="4" fill="#9BB0C9" />
+  <rect x="250" y="56" width="40" height="8" rx="4" fill="#9BB0C9" />
+  <rect x="304" y="56" width="40" height="8" rx="4" fill="#9BB0C9" />
+  <rect x="590" y="48" width="74" height="24" rx="7" fill="#F2F6FB" stroke="#D5E0EE" />
+  <rect x="674" y="48" width="58" height="24" rx="7" fill="#142033" />
+
+  <!-- Left Hero typography -->
+  <rect x="70" y="122" width="138" height="20" rx="10" fill="#EDF4FC" stroke="#D5E3F4" />
+  <rect x="70" y="160" width="286" height="22" rx="6" fill="#142033" />
+  <rect x="70" y="192" width="234" height="22" rx="6" fill="#142033" />
+  <rect x="70" y="232" width="272" height="10" rx="5" fill="#7D91AA" />
+  <rect x="70" y="250" width="242" height="10" rx="5" fill="#9FB1C7" />
+
+  <!-- Left CTA buttons -->
+  <rect x="70" y="284" width="114" height="34" rx="9" fill="#142033" />
+  <rect x="194" y="284" width="106" height="34" rx="9" fill="#FFFFFF" stroke="#CFDCEB" stroke-width="1.4" />
+
+  <!-- Left metrics baseline -->
+  <line x1="70" y1="342" x2="348" y2="342" stroke="#E4ECF6" stroke-width="1.2" />
+  <rect x="70" y="356" width="46" height="8" rx="4" fill="#9BB0C9" />
+  <rect x="70" y="370" width="56" height="12" rx="4" fill="#142033" />
+  <rect x="164" y="356" width="46" height="8" rx="4" fill="#9BB0C9" />
+  <rect x="164" y="370" width="64" height="12" rx="4" fill="#142033" />
+  <rect x="262" y="356" width="46" height="8" rx="4" fill="#9BB0C9" />
+  <rect x="262" y="370" width="62" height="12" rx="4" fill="#142033" />
+
+  <!-- Right interactive command card with snow pile crest -->
+  <path d="M432 146 C468 134, 520 138, 566 135 C618 132, 676 136, 722 146 L722 152 L432 152 Z" fill="url(#snowPile)" stroke="#C6DCF4" stroke-width="1" />
+  <rect x="424" y="146" width="308" height="236" rx="18" fill="#F4F8FD" stroke="#D2DFEF" stroke-width="1.4" />
+  <rect x="440" y="160" width="90" height="8" rx="4" fill="#6D839E" />
+  <rect x="652" y="160" width="62" height="8" rx="4" fill="#9CB0C9" />
+
+  <rect x="436" y="180" width="284" height="190" rx="13" fill="#FFFFFF" stroke="#DCE6F3" stroke-width="1.2" />
+  <!-- Frost tint corners -->
+  <path d="M437 193 A12 12 0 0 1 449 181 L478 181 C462 187, 448 197, 437 210 Z" fill="#D5E8FA" opacity="0.6" />
+  <path d="M719 193 A12 12 0 0 0 707 181 L678 181 C694 187, 708 197, 719 210 Z" fill="#D5E8FA" opacity="0.6" />
+
+  <!-- Scenario pills -->
+  <rect x="452" y="198" width="76" height="22" rx="6" fill="#142033" />
+  <rect x="536" y="198" width="74" height="22" rx="6" fill="#F4F7FB" stroke="#DCE5F1" />
+  <rect x="618" y="198" width="76" height="22" rx="6" fill="#F4F7FB" stroke="#DCE5F1" />
+
+  <!-- Command bar & terminal lines -->
+  <rect x="452" y="234" width="252" height="30" rx="8" fill="#F3F7FC" stroke="#DCE6F2" />
+  <rect x="466" y="245" width="166" height="8" rx="4" fill="#2463A6" opacity="0.82" />
+  <rect x="452" y="278" width="252" height="68" rx="8" fill="#FAFBFD" stroke="#E4ECF5" />
+  <rect x="466" y="292" width="194" height="7" rx="3.5" fill="#7D91AA" />
+  <rect x="466" y="308" width="174" height="7" rx="3.5" fill="#96A8BE" />
+  <rect x="466" y="324" width="152" height="7" rx="3.5" fill="#AAB9CB" />
+
+  <!-- Bottom hairline capability strip -->
+  <line x1="44" y1="406" x2="756" y2="406" stroke="#E4ECF6" stroke-width="1.2" />
+  <line x1="282" y1="406" x2="282" y2="466" stroke="#E4ECF6" stroke-width="1.2" />
+  <line x1="518" y1="406" x2="518" y2="466" stroke="#E4ECF6" stroke-width="1.2" />
+
+  <rect x="70" y="424" width="96" height="9" rx="4.5" fill="#142033" />
+  <rect x="70" y="440" width="174" height="7" rx="3.5" fill="#8DA1B8" />
+  <rect x="308" y="424" width="96" height="9" rx="4.5" fill="#142033" />
+  <rect x="308" y="440" width="174" height="7" rx="3.5" fill="#8DA1B8" />
+  <rect x="544" y="424" width="96" height="9" rx="4.5" fill="#142033" />
+  <rect x="544" y="440" width="174" height="7" rx="3.5" fill="#8DA1B8" />
+</svg>

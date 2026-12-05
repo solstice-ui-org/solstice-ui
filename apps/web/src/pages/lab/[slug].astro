@@ -1,5 +1,5 @@
 ---
-import type { DiscoveredLabExperiment } from '@solstice-ui/registry-schema';
+import type { DiscoveredLabExperiment } from '@solstice-ui/registry-schema/node';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLabExperiments } from '../../lib/catalog';
 
@@ -23,6 +23,7 @@ const iframeSrc = `/labs/${lab.slug}/${lab.meta.entry.replace(/^\.\//, '')}`;
   title={`${lab.meta.title} — 实验室 — Solstice UI`}
   description={lab.meta.description}
   activeNav="lab"
+  ogImage={`/labs/${lab.slug}/${lab.meta.cover.replace(/^\.\//, '')}`}
 >
   <section id="lab-shell" class="mx-auto max-w-6xl px-5 pt-10 pb-16 sm:px-8">
     <div id="lab-header" class="mb-6 flex flex-wrap items-end justify-between gap-4">

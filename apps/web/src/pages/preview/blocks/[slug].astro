@@ -1,0 +1,24 @@
+---
+import type { DiscoveredBlockAsset } from '@solstice-ui/registry-schema/node';
+import BlockPreviewRunner from '../../../components/BlockPreviewRunner';
+import PreviewLayout from '../../../layouts/PreviewLayout.astro';
+import { getBlockAssets } from '../../../lib/catalog';
+
+export function getStaticPaths() {
+  const blocks = getBlockAssets();
+  return blocks.map((block) => ({
+    params: { slug: block.slug },
+    props: { block },
+  }));
+}
+
+interface Props {
+  block: DiscoveredBlockAsset;
+}
+
+const { block } = Astro.props;
+---
+
+<PreviewLayout title={block.meta.title}>
+  <BlockPreviewRunner client:load slug={block.slug} />
+</PreviewLayout>

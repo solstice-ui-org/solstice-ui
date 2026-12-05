@@ -19,6 +19,8 @@ export default defineConfig({
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        'lucide-react': fileURLToPath(new URL('./node_modules/lucide-react', import.meta.url)),
         '@solstice-ui/react': fileURLToPath(new URL('../../packages/react/src', import.meta.url)),
         '@solstice-ui/core': fileURLToPath(new URL('../../packages/core/src', import.meta.url)),
       },

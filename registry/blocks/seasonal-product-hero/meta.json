@@ -1,0 +1,30 @@
+{
+  "slug": "seasonal-product-hero",
+  "title": "节气产品首屏 · Editorial Hero",
+  "description": "面向开发者工具与设计系统的完整着陆页首屏设计：包含响应式导航、编辑风非对称双栏英雄区、可交互指令预览卡与底部三栏能力带，原生基于 shadcn 语义变量并组合冬日飘雪氛围表面。",
+  "category": "landing",
+  "tags": ["首屏", "着陆页", "shadcn", "响应式", "指令栏"],
+  "status": "stable",
+  "order": 10,
+  "featured": true,
+  "addedAt": "2026-12-06",
+  "authors": [
+    {
+      "name": "Solstice Contributors",
+      "github": "solstice-ui-org"
+    }
+  ],
+  "dependencies": ["lucide-react"],
+  "registryDependencies": ["button", "badge", "solstice:winter-snow"],
+  "preview": {
+    "cover": "./cover.svg",
+    "defaultViewport": "desktop",
+    "minHeight": 720,
+    "fullPage": true,
+    "stageTheme": "auto"
+  },
+  "accessibility": {
+    "reducedMotion": "飘雪装饰默认遵循 prefers-reduced-motion: reduce 静默停驻，页面结构、指令切换与按钮交互在无动效下完全可用。",
+    "notes": "所有交互按钮和指令切换标签均支持键盘 Tab 导航与焦点高亮，飘雪层设置 pointer-events: none 不干扰输入与点击。"
+  }
+}

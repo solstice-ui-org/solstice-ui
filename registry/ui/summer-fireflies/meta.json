@@ -5,6 +5,9 @@
   "category": "effect",
   "tags": ["canvas", "粒子", "季节动效", "零依赖"],
   "status": "stable",
+  "order": 20,
+  "featured": true,
+  "addedAt": "2026-12-05",
   "authors": [
     {
       "name": "Solstice Contributors",
@@ -17,6 +20,16 @@
   },
   "dependencies": [],
   "registryDependencies": [],
+  "preview": {
+    "mode": "live",
+    "activation": "visible",
+    "stageTheme": "dark",
+    "backdrop": {
+      "light": "linear-gradient(160deg, #091420 0%, #102130 58%, #152B37 100%)",
+      "dark": "linear-gradient(160deg, #08111B 0%, #0D1B28 58%, #122432 100%)"
+    },
+    "fullPageTrial": true
+  },
   "controls": [
     {
       "key": "preset",
@@ -36,7 +49,7 @@
       "default": 30,
       "min": 10,
       "max": 80,
-      "step": 5
+      "step": 2
     },
     {
       "key": "speed",
@@ -45,7 +58,7 @@
       "default": 1,
       "min": 0.4,
       "max": 2.2,
-      "step": 0.1,
+      "step": 0.02,
       "unit": "×"
     },
     {
@@ -69,6 +82,112 @@
       "label": "显示悬浮开关",
       "type": "boolean",
       "default": true
+    }
+  ],
+  "presetControlKey": "preset",
+  "presets": {
+    "subtle": {
+      "density": 16,
+      "speed": 0.78,
+      "glowRadius": 14
+    },
+    "balanced": {
+      "density": 30,
+      "speed": 1,
+      "glowRadius": 18
+    },
+    "festive": {
+      "density": 50,
+      "speed": 1.2,
+      "glowRadius": 22
+    }
+  },
+  "codeGen": {
+    "componentName": "SummerFireflies",
+    "coreFactory": "createSummerFireflies",
+    "omitDefaultProps": true,
+    "staticProps": {
+      "activeWindow": { "from": "06-15", "to": "08-31" },
+      "storageKey": "solstice-summer-fireflies"
+    },
+    "coreOmitProps": ["showToggle", "storageKey"],
+    "demoMarkup": "<div data-firefly-attract className=\"rounded-2xl border p-5\">\n  萤火会轻柔环绕标记容器的边角，并在指针靠近时自然避让。\n</div>"
+  },
+  "props": [
+    {
+      "name": "preset",
+      "type": "'subtle' | 'balanced' | 'festive'",
+      "default": "'balanced'",
+      "description": "切换轻盈、均衡、盛夏三档密度、光晕半径与游弋速率。",
+      "scope": "both"
+    },
+    {
+      "name": "activeWindow",
+      "type": "{ from: string; to: string } | null",
+      "default": "null",
+      "description": "MM-DD 季节日期窗口，窗口之外保持静默不启动动画。",
+      "scope": "both"
+    },
+    {
+      "name": "density",
+      "type": "number",
+      "default": "30",
+      "description": "同屏萤火虫数量，显式传入覆盖 preset 数值。",
+      "scope": "both"
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "default": "1",
+      "description": "双谐波有机游弋与呼吸节奏倍率。",
+      "scope": "both"
+    },
+    {
+      "name": "glowRadius",
+      "type": "number",
+      "default": "18",
+      "description": "每只萤火虫发光晕圈的最大像素半径。",
+      "scope": "both"
+    },
+    {
+      "name": "interactive",
+      "type": "boolean",
+      "default": "true",
+      "description": "启用被动指针监听，光标靠近时萤火轻柔沿气流避让并微亮。",
+      "scope": "both"
+    },
+    {
+      "name": "theme",
+      "type": "'auto' | 'light' | 'dark'",
+      "default": "'auto'",
+      "description": "浅色页切换为温润晴昼金微尘，深色页切换为清透黄绿暮夜萤光。",
+      "scope": "both"
+    },
+    {
+      "name": "respectReducedMotion",
+      "type": "boolean",
+      "default": "true",
+      "description": "遵循系统 prefers-reduced-motion: reduce 偏好自动暂停。",
+      "scope": "both"
+    },
+    {
+      "name": "containerRef",
+      "type": "RefObject<HTMLElement | null>",
+      "description": "绑定至局部舞台容器；省略时覆盖全视口。",
+      "scope": "react"
+    },
+    {
+      "name": "storageKey",
+      "type": "string",
+      "description": "持久化并同步同页/跨标签页开关状态的 localStorage 键名。",
+      "scope": "react"
+    },
+    {
+      "name": "showToggle",
+      "type": "boolean",
+      "default": "true",
+      "description": "是否显示悬浮启停胶囊按钮。",
+      "scope": "react"
     }
   ],
   "accessibility": {

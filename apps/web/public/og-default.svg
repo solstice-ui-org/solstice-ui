@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="ogBg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D1520" />
+      <stop offset="55%" stop-color="#132134" />
+      <stop offset="100%" stop-color="#182A42" />
+    </linearGradient>
+    <radialGradient id="ogGlow" cx="0.82" cy="0.22" r="0.55">
+      <stop offset="0%" stop-color="#7BB4ED" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#7BB4ED" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#ogBg)" />
+  <rect width="1200" height="630" fill="url(#ogGlow)" />
+  <rect x="48" y="48" width="1104" height="534" rx="28" fill="#101B2B" fill-opacity="0.72" stroke="#253953" stroke-width="1.5" />
+
+  <!-- Brand emblem -->
+  <g transform="translate(96, 108)" stroke="#7BB4ED" stroke-width="2.4" stroke-linecap="round">
+    <circle cx="18" cy="18" r="7.5" fill="none" />
+    <path d="M4.5 24.5h27" />
+    <path d="M18 4.5v3M9.3 9.3l2.1 2.1M26.7 9.3l-2.1 2.1" />
+  </g>
+  <text x="148" y="135" fill="#ECF2FA" font-family="Instrument Sans, -apple-system, BlinkMacSystemFont, sans-serif" font-size="26" font-weight="600">Solstice UI</text>
+
+  <text x="96" y="255" fill="#ECF2FA" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="54" font-weight="600">开源前端交互原语、</text>
+  <text x="96" y="330" fill="#ECF2FA" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="54" font-weight="600">网页设计与创意实验平台</text>
+  <text x="96" y="400" fill="#98ABC4" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="24">零依赖纯 TypeScript 核心 · shadcn CLI &amp; npm 双通道分发 · 隔离响应式视口</text>
+
+  <!-- Four season spectrum dots -->
+  <g transform="translate(96, 466)">
+    <rect x="0" y="0" width="128" height="42" rx="21" fill="#18263A" stroke="#293E5A" />
+    <circle cx="24" cy="21" r="6" fill="#E88EB0" />
+    <text x="40" y="27" fill="#DCE8F8" font-family="PingFang SC, sans-serif" font-size="16">春日落樱</text>
+
+    <rect x="144" y="0" width="128" height="42" rx="21" fill="#18263A" stroke="#293E5A" />
+    <circle cx="168" cy="21" r="6" fill="#CBE88C" />
+    <text x="184" y="27" fill="#DCE8F8" font-family="PingFang SC, sans-serif" font-size="16">夏夜萤火</text>
+
+    <rect x="288" y="0" width="128" height="42" rx="21" fill="#18263A" stroke="#293E5A" />
+    <circle cx="312" cy="21" r="6" fill="#D9822B" />
+    <text x="328" y="27" fill="#DCE8F8" font-family="PingFang SC, sans-serif" font-size="16">秋风落叶</text>
+
+    <rect x="432" y="0" width="128" height="42" rx="21" fill="#18263A" stroke="#293E5A" />
+    <circle cx="456" cy="21" r="6" fill="#7BB4ED" />
+    <text x="472" y="27" fill="#DCE8F8" font-family="PingFang SC, sans-serif" font-size="16">冬日飘雪</text>
+  </g>
+</svg>

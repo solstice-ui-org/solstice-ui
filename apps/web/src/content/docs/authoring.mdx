@@ -1,0 +1,41 @@
+---
+title: "资产贡献规范"
+description: "如何以零冲突目录隔离的方式向 Solstice UI 贡献新组件（ui）、网页设计区块（blocks）或创意实验室（labs）。"
+order: 30
+section: "贡献与架构"
+---
+
+## 零配置目录自动发现
+
+Solstice UI 采用目录隔离 + Zod Schema 自动发现机制。新增任何组件、网页设计或实验室作品时，**无需修改全局路由、侧边栏或搜索索引文件**，也禁止在 `apps/web` 中编写按 `slug` 特判的逻辑。
+
+## 1. 新增 UI 组件（`registry/ui/<slug>/`）
+
+每个 UI 资产由三个对称目录协作构成：
+
+- `packages/core/src/<slug>/index.ts`：零依赖纯 TypeScript 算法或控制器（同时在 `packages/core/package.json` 的 `exports` 中登记 `./<slug>`）。
+- `packages/react/src/<slug>/index.tsx`：Tailwind-first React 封装（在 `packages/react/package.json` 的 `exports` 中登记 `./<slug>`）。
+- `registry/ui/<slug>/`：
+  - `meta.json`：声明标题、分类、标签、`order`、`preview`（强制预览契约）、`controls`、`presets`、`codeGen`、`props` API 表与 `accessibility`。
+  - `preview.react.tsx`：单一预览源，同时服务列表页卡片（`surface="card"`）与详情页 Playground（`surface="stage"`），接收 `theme` / `active` / `surface` / `resetSignal`，由 `PlaygroundFrame` 统一接管预设联动，内外视觉 100% 一致；若 `preview.mode` 为 `"media"` 则提供静态 `cover.svg|webp`。
+  - `usage.tsx`：快速使用示例代码。
+  - `docs.mdx`：架构与使用说明。
+
+## 2. 新增网页设计与区块（`registry/blocks/<slug>/`）
+
+面向页面区块与整页设计的隔离视口轨道：
+
+- `registry/blocks/<slug>/meta.json`：遵循 `blockAssetMetaSchema`，声明分类（`landing` / `section` / `navigation` / `dashboard` / `content` / `auth`）、`preview.cover`、默认断点、视口高度及 `registryDependencies`。
+- `registry/blocks/<slug>/files/`：可供 `shadcn CLI` 安装的真实源码文件。
+  - **样式规范**：必须使用标准 `shadcn/ui` 语义 Token（`bg-background`、`text-foreground`、`border-border` 等）或标准 Tailwind 色阶，**禁止**引用官网私有 CSS 变量（`var(--bg)`、`var(--ink)` 等）。
+  - **依赖声明**：使用 `@/components/ui/<name>` 时须在 `registryDependencies` 声明 `<name>`；组合 Solstice 组件 `@solstice-ui/react/<ui-slug>` 时须声明 `"solstice:<ui-slug>"`，构建阶段会自动展开为完整 Registry URL 并重写导入路径。
+- `registry/blocks/<slug>/preview.react.tsx`：必须直接从 `./files/` 导入真实组件渲染，列表卡片自动按 1280px 桌面视口等比微缩呈现该真实页面，确保卡片、详情视口与安装源码三者零漂移。
+- `registry/blocks/<slug>/cover.svg|webp`：可选静态封面，用于社交分享 OG 图与降级兜底，构建期自动同步至 `public/registry-media/`。
+
+## 3. 提交前本地校验
+
+提交 PR 前请运行完整本地门禁，确保格式、类型、单元测试、资产契约、Registry 构建与站点打包全部通过：
+
+```bash
+pnpm validate && pnpm build
+```

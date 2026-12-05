@@ -1,0 +1,57 @@
+---
+import { BLOCK_CATEGORY_LABELS } from '@solstice-ui/registry-schema';
+import CatalogBrowser, { type CatalogItemView } from '../../components/CatalogBrowser';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAssetCoverUrl, getBlockAssets } from '../../lib/catalog';
+
+const blocks = getBlockAssets();
+
+const catalogItems: CatalogItemView[] = blocks.map((block) => ({
+  slug: block.slug,
+  href: `/designs/${block.slug}`,
+  title: block.meta.title,
+  description: block.meta.description,
+  category: block.meta.category,
+  categoryLabel: BLOCK_CATEGORY_LABELS[block.meta.category],
+  status: block.meta.status,
+  tags: block.meta.tags,
+  footerMeta: block.meta.preview.fullPage ? '整页设计 · shadcn CLI' : '页面区块 · shadcn CLI',
+  coverUrl: getAssetCoverUrl('blocks', block.slug, block.meta.preview.cover),
+  blockPreview: {
+    stageTheme: block.meta.preview.stageTheme,
+  },
+}));
+---
+
+<BaseLayout
+  title="网页设计与区块 — Solstice UI"
+  description="浏览 Solstice UI 基于标准 shadcn 语义变量构建的响应式页面区块与整页网页设计，支持桌面/平板/手机真实视口切换与 shadcn CLI 一键安装。"
+  activeNav="designs"
+>
+  <section class="mx-auto max-w-6xl px-5 pt-14 pb-16 sm:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="max-w-2xl">
+        <h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)]">网页设计与区块</h1>
+        <p class="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+          从可组合的着陆页首屏、导航与数据面板，到完整的多段网页设计模板。全部原生对齐 shadcn 语义
+          Token，点进详情即可在独立隔离视口里切换桌面、平板与手机真实断点，并通过 shadcn CLI 一键安装。
+        </p>
+      </div>
+      <a
+        href="/docs/authoring"
+        class="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+      >
+        提交网页设计 PR
+      </a>
+    </div>
+
+    <div class="mt-9">
+      <CatalogBrowser
+        client:load
+        items={catalogItems}
+        searchPlaceholder="搜索网页设计、区块类型或标签..."
+        emptyHint="没有找到匹配的网页设计或区块，试试切换分类或清空搜索词。"
+      />
+    </div>
+  </section>
+</BaseLayout>

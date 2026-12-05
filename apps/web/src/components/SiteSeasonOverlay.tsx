@@ -2,8 +2,8 @@ import { AutumnLeaves } from '@solstice-ui/react/autumn-leaves';
 import { SpringPetals } from '@solstice-ui/react/spring-petals';
 import { SummerFireflies } from '@solstice-ui/react/summer-fireflies';
 import { WinterSnow } from '@solstice-ui/react/winter-snow';
-import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
+import InstallBar from './InstallBar';
 
 export type SeasonId = 'winter-snow' | 'spring-petals' | 'summer-fireflies' | 'autumn-leaves';
 
@@ -65,23 +65,8 @@ export interface SiteSeasonOverlayProps {
 
 export default function SiteSeasonOverlay({ siteUrl, reactVersion }: SiteSeasonOverlayProps) {
   const [seasonId, setSeasonId] = useState<SeasonId>('winter-snow');
-  const [installChannel, setInstallChannel] = useState<'shadcn' | 'npm'>('shadcn');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const activeSeason = SEASONS.find((item) => item.id === seasonId) ?? SEASONS[0];
-  const shadcnCmd = `npx shadcn@latest add ${siteUrl}/r/${activeSeason.id}.json`;
-
-  const handleCopy = async (id: string, command: string) => {
-    try {
-      await navigator.clipboard.writeText(command);
-      setCopiedId(id);
-      window.setTimeout(() => {
-        setCopiedId((current) => (current === id ? null : current));
-      }, 1800);
-    } catch {
-      // Clipboard API unavailable
-    }
-  };
 
   return (
     <>
@@ -93,9 +78,10 @@ export default function SiteSeasonOverlay({ siteUrl, reactVersion }: SiteSeasonO
           maxPileHeight={9.5}
           frostIntensity="medium"
           theme="auto"
+          zIndex={20}
           respectReducedMotion={true}
           toggleLabel={{ hide: '隐藏下雪', show: '开启下雪' }}
-          toggleClassName="!top-[76px] !right-5 sm:!right-8"
+          toggleClassName="!top-[76px] !right-5 sm:!right-8 !z-40"
         />
       )}
 
@@ -108,9 +94,10 @@ export default function SiteSeasonOverlay({ siteUrl, reactVersion }: SiteSeasonO
           restingPetals={12}
           glowIntensity="light"
           theme="auto"
+          zIndex={20}
           respectReducedMotion={true}
           toggleLabel={{ hide: '隐藏落樱', show: '开启落樱' }}
-          toggleClassName="!top-[76px] !right-5 sm:!right-8"
+          toggleClassName="!top-[76px] !right-5 sm:!right-8 !z-40"
         />
       )}
 
@@ -122,9 +109,10 @@ export default function SiteSeasonOverlay({ siteUrl, reactVersion }: SiteSeasonO
           glowRadius={16}
           interactive={true}
           theme="auto"
+          zIndex={20}
           respectReducedMotion={true}
           toggleLabel={{ hide: '隐藏萤火', show: '开启萤火' }}
-          toggleClassName="!top-[76px] !right-5 sm:!right-8"
+          toggleClassName="!top-[76px] !right-5 sm:!right-8 !z-40"
         />
       )}
 
@@ -136,9 +124,10 @@ export default function SiteSeasonOverlay({ siteUrl, reactVersion }: SiteSeasonO
           wind={1}
           maxRestingLeaves={12}
           theme="auto"
+          zIndex={20}
           respectReducedMotion={true}
           toggleLabel={{ hide: '隐藏落叶', show: '开启落叶' }}
-          toggleClassName="!top-[76px] !right-5 sm:!right-8"
+          toggleClassName="!top-[76px] !right-5 sm:!right-8 !z-40"
         />
       )}
 
@@ -209,87 +198,13 @@ export default function SiteSeasonOverlay({ siteUrl, reactVersion }: SiteSeasonO
             className="relative overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5"
           >
             <div className="relative z-10 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setInstallChannel('shadcn')}
-                    className={[
-                      'rounded-md px-2.5 py-1 font-medium transition-colors',
-                      installChannel === 'shadcn'
-                        ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
-                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]',
-                    ].join(' ')}
-                  >
-                    shadcn CLI（同步 main）
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setInstallChannel('npm')}
-                    className={[
-                      'rounded-md px-2.5 py-1 font-medium transition-colors',
-                      installChannel === 'npm'
-                        ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
-                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]',
-                    ].join(' ')}
-                  >
-                    npm 包（v{reactVersion}）
-                  </button>
-                </div>
-
-                <span className="text-xs text-[var(--ink-muted)]">
-                  {installChannel === 'shadcn'
-                    ? `一键拷贝 ${activeSeason.title} 自包含源码`
-                    : '按需安装 React 封装或零依赖纯 TS 核心'}
-                </span>
-              </div>
-
-              {installChannel === 'shadcn' ? (
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5">
-                  <code className="overflow-x-auto whitespace-nowrap text-xs text-[var(--ink)]">
-                    {shadcnCmd}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy('shadcn', shadcnCmd)}
-                    aria-label="复制 shadcn 安装命令"
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
-                  >
-                    {copiedId === 'shadcn' ? <Check size={13} /> : <Copy size={13} />}
-                    <span>{copiedId === 'shadcn' ? '已复制' : '复制'}</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {[
-                    { id: 'npm-react', badge: 'React', cmd: 'pnpm add @solstice-ui/react' },
-                    { id: 'npm-core', badge: 'Core（纯 TS）', cmd: 'pnpm add @solstice-ui/core' },
-                  ].map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2"
-                    >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <span className="shrink-0 rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
-                          {item.badge}
-                        </span>
-                        <code className="overflow-x-auto whitespace-nowrap text-xs text-[var(--ink)]">
-                          {item.cmd}
-                        </code>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(item.id, item.cmd)}
-                        aria-label={`复制 ${item.badge} 安装命令`}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
-                      >
-                        {copiedId === item.id ? <Check size={13} /> : <Copy size={13} />}
-                        <span>{copiedId === item.id ? '已复制' : '复制'}</span>
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <InstallBar
+                slug={activeSeason.id}
+                siteUrl={siteUrl}
+                npmVersion={reactVersion}
+                adapters={{ core: activeSeason.id, react: activeSeason.id }}
+                bare={true}
+              />
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[var(--ink-muted)]">
                 <div className="flex flex-wrap items-center gap-1.5">

@@ -1,24 +1,32 @@
 ---
 import '../styles/global.css';
+import CommandSearch from '../components/CommandSearch';
 import { SITE_URL } from '../lib/catalog';
 
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'ui' | 'lab' | 'works';
+  activeNav?: 'home' | 'docs' | 'ui' | 'designs' | 'lab' | 'works';
+  ogImage?: string;
 }
 
 const {
   title,
-  description = '开源前端交互动效引擎、React 组件库与安全沙盒实验平台，支持 shadcn CLI 一键复制与 npm 双通道分发。',
+  description = '开源前端交互原语、网页设计区块与安全沙盒实验平台，支持 shadcn CLI 一键复制与 npm 双通道分发。',
   activeNav = 'home',
+  ogImage = '/og-default.svg',
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, SITE_URL).toString();
+const canonicalUrl = new URL(Astro.url.pathname, `${SITE_URL}/`).toString();
+const ogImageUrl = ogImage.startsWith('http')
+  ? ogImage
+  : new URL(ogImage, `${SITE_URL}/`).toString();
 const repoUrl = 'https://github.com/solstice-ui-org/solstice-ui';
 
 const navLinks = [
+  { id: 'docs', label: '文档', href: '/docs' },
   { id: 'ui', label: '组件', href: '/ui' },
+  { id: 'designs', label: '设计', href: '/designs' },
   { id: 'lab', label: '实验室', href: '/lab' },
   { id: 'works', label: '作品', href: '/works' },
 ] as const;
@@ -40,9 +48,11 @@ const navLinks = [
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -66,10 +76,10 @@ const navLinks = [
       class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md"
       data-site-header
     >
-      <div class="mx-auto flex h-15 max-w-6xl items-center justify-between px-5 sm:px-8">
+      <div class="mx-auto flex h-15 max-w-6xl items-center justify-between gap-2 px-5 sm:px-8">
         <a
           href="/"
-          class="inline-flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)]"
+          class="inline-flex shrink-0 items-center gap-2.5 text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)]"
         >
           <svg
             width="20"
@@ -92,14 +102,14 @@ const navLinks = [
         </a>
 
         <div class="flex items-center gap-1 sm:gap-1.5">
-          <nav class="flex items-center gap-0.5 sm:gap-1" aria-label="主导航">
+          <nav class="flex items-center gap-0.5 overflow-x-auto sm:gap-1" aria-label="主导航">
             {
               navLinks.map((item) => (
                 <a
                   href={item.href}
                   aria-current={activeNav === item.id ? 'page' : undefined}
                   class:list={[
-                    'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                    'shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors sm:px-3',
                     activeNav === item.id
                       ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                       : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]',
@@ -111,7 +121,9 @@ const navLinks = [
             }
           </nav>
 
-          <span class="mx-1.5 h-4 w-px bg-[var(--border)]" aria-hidden="true"></span>
+          <span class="mx-1 hidden h-4 w-px bg-[var(--border)] sm:inline-block" aria-hidden="true" />
+
+          <CommandSearch client:idle />
 
           <a
             href={repoUrl}
@@ -119,7 +131,7 @@ const navLinks = [
             rel="noreferrer"
             aria-label="GitHub 仓库"
             title="GitHub 仓库"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-[var(--ink-secondary)] transition-colors hover:border-[var(--border)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-[var(--ink-secondary)] transition-colors hover:border-[var(--border)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path
@@ -135,7 +147,7 @@ const navLinks = [
             type="button"
             aria-label="切换浅色或深色主题"
             title="切换浅色 / 深色主题"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-[var(--ink-secondary)] transition-colors hover:border-[var(--border)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-[var(--ink-secondary)] transition-colors hover:border-[var(--border)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
           >
             <svg
               width="16"
@@ -184,6 +196,7 @@ const navLinks = [
       >
         <p>Solstice UI 基于 MIT 协议开源，欢迎提交 Issue 与 PR 共建。</p>
         <div class="flex flex-wrap items-center gap-5">
+          <a href="/docs" class="hover:text-[var(--ink)]">文档指南</a>
           <a
             href={repoUrl}
             target="_blank"
@@ -199,14 +212,7 @@ const navLinks = [
             </svg>
             <span>GitHub</span>
           </a>
-          <a
-            href={`${repoUrl}/blob/main/CONTRIBUTING.md`}
-            target="_blank"
-            rel="noreferrer"
-            class="hover:text-[var(--ink)]"
-          >
-            贡献指南
-          </a>
+          <a href="/docs/authoring" class="hover:text-[var(--ink)]">贡献规范</a>
           <a
             href="https://www.npmjs.com/package/@solstice-ui/react"
             target="_blank"

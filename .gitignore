@@ -8,8 +8,9 @@ dist/
 .turbo/
 *.tsbuildinfo
 
-# Generated shadcn registry artifacts (built from packages/* + registry/*)
+# Generated shadcn registry & media artifacts (built from packages/* + registry/*)
 apps/web/public/r/
+apps/web/public/registry-media/
 
 # Environment
 .env

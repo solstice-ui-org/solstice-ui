@@ -1,0 +1,32 @@
+core:
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/core/**
+
+react:
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/react/**
+
+ui-asset:
+  - changed-files:
+      - any-glob-to-any-file:
+          - registry/ui/**
+
+lab:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/web/public/labs/**
+
+web:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/web/**
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/**
+          - scripts/**
+          - turbo.json
+          - biome.json

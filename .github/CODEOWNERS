@@ -7,3 +7,6 @@
 /.node-version @Rotic-h
 /turbo.json @Rotic-h
 /pnpm-workspace.yaml @Rotic-h
+
+# Default fallback owner for all other files
+* @Rotic-h

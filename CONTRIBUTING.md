@@ -42,3 +42,21 @@
    pnpm build
    ```
 3. 提交 Pull Request 即可。
+
+---
+
+## PR 标题规范与线性提交历史（Conventional Commits & Squash-Only）
+
+为了保持清晰、可追溯的 `main` 分支历史并支持自动化发版，本仓库统一采用 **Squash and merge（仅压缩合并）** 策略，且 **PR 标题将直接作为 `main` 分支上的最终提交信息**，由 CI（`PR Title Lint`）自动校验：
+
+- **格式**：`<type>(<scope>): <subject>`（`<scope>` 可选，支持 `!` 标记破坏性变更）
+- **允许的 `<type>`**：`feat`、`fix`、`docs`、`style`、`refactor`、`perf`、`test`、`build`、`ci`、`chore`、`revert`
+- **推荐的 `<scope>`**：
+  - 仓库模块：`core`、`react`、`web`、`lab`、`registry`、`ci`、`docs`
+  - 自动化流程：`release`（Changesets）、`deps` / `deps-dev`（Renovate）
+  - 资产目录名：任意 kebab-case 的 `<slug>`（如 `winter-snow`、`spring-petals`、`summer-fireflies`、`autumn-leaves`）
+- **示例**：
+  - `feat(winter-snow): support custom accumulation surface selector`
+  - `fix(web): align dark mode preview stage height`
+  - `docs: add PR title and squash-only guidelines`
+- **合并策略**：`main` 分支已启用 **Require linear history** 规则，仅允许通过 **Squash and merge** 合入，合并后自动删除源分支；开发分支内部提交无需刻意整理，只需保证最终 PR 标题符合上述规范即可。

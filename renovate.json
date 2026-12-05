@@ -1,0 +1,58 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Asia/Shanghai",
+  "schedule": ["before 6am on Monday"],
+  "prConcurrentLimit": 5,
+  "rangeStrategy": "bump",
+  "semanticCommits": "enabled",
+  "labels": ["dependencies"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on Monday"]
+  },
+  "packageRules": [
+    {
+      "description": "Preserve broad peerDependencies ranges (e.g. React 18 || 19)",
+      "matchDepTypes": ["peerDependencies"],
+      "rangeStrategy": "widen"
+    },
+    {
+      "description": "Group Astro ecosystem updates",
+      "groupName": "Astro ecosystem",
+      "matchPackageNames": ["astro", "/^@astrojs\\//"]
+    },
+    {
+      "description": "Group Tailwind CSS updates",
+      "groupName": "Tailwind CSS",
+      "matchPackageNames": ["tailwindcss", "/^@tailwindcss\\//"]
+    },
+    {
+      "description": "Group React and React type updates",
+      "groupName": "React",
+      "matchPackageNames": ["react", "react-dom", "/^@types\\/react/"]
+    },
+    {
+      "description": "Group Biome updates",
+      "groupName": "Biome",
+      "matchPackageNames": ["@biomejs/biome"]
+    },
+    {
+      "description": "Group Vitest and testing updates",
+      "groupName": "Vitest & testing",
+      "matchPackageNames": ["vitest", "/^@vitest\\//", "happy-dom"]
+    },
+    {
+      "description": "Group Turborepo and Changesets updates",
+      "groupName": "Turborepo & Changesets",
+      "matchPackageNames": ["turbo", "/^@changesets\\//"]
+    },
+    {
+      "description": "Automerge non-major patch updates once CI passes",
+      "matchUpdateTypes": ["patch"],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": true,
+      "automergeType": "pr"
+    }
+  ]
+}

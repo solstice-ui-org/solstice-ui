@@ -1,6 +1,6 @@
 {
   "name": "@solstice-ui/react",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Tailwind-first React adapters for Solstice UI open-source effects and interactive primitives.",
   "license": "MIT",
   "type": "module",

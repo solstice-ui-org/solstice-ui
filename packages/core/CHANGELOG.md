@@ -1,5 +1,11 @@
 # @solstice-ui/core
 
+## 0.2.1
+
+### Patch Changes
+
+- 862f6c9: Align unscoped overlay canvas dimensions with rendered CSS box metrics to avoid classic-scrollbar horizontal squish, and isolate targets inside nested scoped seasonal containers from full-page overlays across all four seasonal engines.
+
 ## 0.2.0
 
 ### Minor Changes

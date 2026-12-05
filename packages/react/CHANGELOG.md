@@ -1,5 +1,12 @@
 # @solstice-ui/react
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [862f6c9]
+  - @solstice-ui/core@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

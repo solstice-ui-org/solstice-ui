@@ -5,5 +5,6 @@
 /apps/web/src/ @Rotic-h
 /apps/web/public/_headers @Rotic-h
 /apps/web/vercel.json @Rotic-h
+/vercel.json @Rotic-h
 /turbo.json @Rotic-h
 /pnpm-workspace.yaml @Rotic-h

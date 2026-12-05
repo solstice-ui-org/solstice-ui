@@ -1,26 +1,26 @@
-name: Propose a new UI asset or Lab experiment
-description: Suggest a new motion primitive, component, or creative sandbox experiment.
+name: 提议新的 UI 资产或创意实验
+description: 提出一个新的动效原语、交互组件或纯 HTML/Canvas 沙盒实验想法。
 labels: ["enhancement"]
 body:
   - type: dropdown
     id: kind
     attributes:
-      label: Asset type
+      label: 资产类型
       options:
-        - UI Asset (Core engine + React adapter + shadcn registry)
-        - Core-only Engine (Zero-dependency TypeScript)
-        - Creative Lab Experiment (Standalone HTML/Canvas)
+        - UI 资产（Core 引擎 + React 适配层 + shadcn Registry）
+        - 纯 Core 引擎（零依赖 TypeScript）
+        - 创意实验室作品（独立离线 HTML / Canvas）
     validations:
       required: true
   - type: textarea
     id: description
     attributes:
-      label: What should it do?
-      description: Describe the visual behavior, interaction model, and reference inspiration.
+      label: 期望的视觉与交互效果
+      description: 描述你想实现的动效细节、交互方式，可附参考截图或灵感来源。
     validations:
       required: true
   - type: textarea
     id: accessibility
     attributes:
-      label: Reduced-motion & accessibility plan
-      description: How should the effect behave when prefers-reduced-motion is enabled?
+      label: 减少动态与无障碍降级方案
+      description: 当用户开启系统 prefers-reduced-motion 时应如何优雅降级？

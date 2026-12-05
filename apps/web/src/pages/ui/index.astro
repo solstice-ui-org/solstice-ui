@@ -3,19 +3,31 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getUiAssets } from '../../lib/catalog';
 
 const assets = getUiAssets();
+const categoryLabels: Record<string, string> = {
+  effect: '视觉动效',
+  interaction: '交互原语',
+  layout: '布局组件',
+  utility: '基础工具',
+};
+const statusLabels: Record<string, string> = {
+  experimental: '实验性',
+  beta: '测试版',
+  stable: '稳定版',
+  deprecated: '已废弃',
+};
 ---
 
 <BaseLayout
-  title="UI Assets — Solstice UI"
-  description="Browse open-source TypeScript engines and Tailwind-first React primitives."
+  title="组件资产库 — Solstice UI"
+  description="浏览 Solstice UI 零依赖 TypeScript 引擎与 Tailwind-first React 组件。"
   activeNav="ui"
 >
   <section class="mx-auto max-w-6xl px-5 pt-14 pb-16 sm:px-8">
     <div class="max-w-2xl">
-      <h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)]">UI assets</h1>
+      <h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)]">组件资产库</h1>
       <p class="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
-        Every asset separates pure TypeScript mechanics from thin framework wrappers and publishes
-        simultaneously to npm and our static shadcn registry.
+        所有资产均将纯 TypeScript 核心算法与框架封装彻底解耦，并从同一份源码同步发布至 npm 与静态
+        shadcn Registry。
       </p>
     </div>
 
@@ -31,8 +43,8 @@ const assets = getUiAssets();
                 <h2 class="text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
                   {asset.meta.title}
                 </h2>
-                <span class="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-xs capitalize text-[var(--ink-secondary)]">
-                  {asset.meta.status}
+                <span class="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--ink-secondary)]">
+                  {statusLabels[asset.meta.status] ?? asset.meta.status}
                 </span>
               </div>
               <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
@@ -41,7 +53,7 @@ const assets = getUiAssets();
             </div>
 
             <div class="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3.5 text-xs text-[var(--ink-muted)]">
-              <span class="capitalize">{asset.meta.category}</span>
+              <span>{categoryLabels[asset.meta.category] ?? asset.meta.category}</span>
               <span>
                 {[asset.meta.adapters.core && 'Core', asset.meta.adapters.react && 'React']
                   .filter(Boolean)

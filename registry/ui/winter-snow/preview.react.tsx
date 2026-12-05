@@ -46,24 +46,23 @@ export default function WinterSnowPreview({
         maxPileHeight={maxPileHeight}
         frostIntensity={frostIntensity}
         showToggle={showToggle}
+        toggleLabel={{ hide: '隐藏下雪', show: '开启下雪' }}
         theme={theme}
         respectReducedMotion={false}
         resetSignal={resetSignal}
       />
 
-      {/* Ambient prompt suggestions mirroring a calm AI composer */}
       <div className="relative z-10 mb-7 w-full max-w-[600px] space-y-2.5 pl-2 text-[14px]">
         <div className="flex items-center gap-2.5 opacity-80">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#2463A6]" />
-          <span>Accumulates smoothly along any [data-snow-pile] surface</span>
+          <span>任意添加 [data-snow-pile] 的元素顶部都会实时积雪</span>
         </div>
         <div className="flex items-center gap-2.5 opacity-75">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#7BB4ED]" />
-          <span>Grows deterministic frost crystals on [data-snow-frost] edges</span>
+          <span>任意添加 [data-snow-frost] 的容器边缘都会自动结霜</span>
         </div>
       </div>
 
-      {/* Outer composer shell: accumulates snow along top rim */}
       <div
         data-snow-pile=""
         className={[
@@ -79,11 +78,10 @@ export default function WinterSnowPreview({
             isDark ? 'text-[#91A4BD]' : 'text-[#53657D]',
           ].join(' ')}
         >
-          <span>This Computer</span>
+          <span>当前设备</span>
           <span>solstice-ui</span>
         </div>
 
-        {/* Inner input surface: receives procedural edge frost */}
         <div
           data-snow-frost={frostIntensity}
           className={[
@@ -96,7 +94,7 @@ export default function WinterSnowPreview({
               ' ',
             )}
           >
-            Ask anything, @ to mention, / for actions
+            输入任何内容，@ 提及文件，/ 触发快捷操作
           </p>
           <div className="relative z-10 mt-5 flex items-center justify-between text-xs">
             <span

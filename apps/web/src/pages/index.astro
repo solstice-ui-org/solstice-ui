@@ -8,10 +8,17 @@ const uiAssets = getUiAssets();
 const labs = getLabExperiments();
 const works = await getCollection('works');
 const versions = getPackageVersions();
+
+const statusLabels: Record<string, string> = {
+  experimental: '实验性',
+  beta: '测试版',
+  stable: '稳定版',
+  deprecated: '已废弃',
+};
 ---
 
 <BaseLayout
-  title="Solstice UI — Open-source interactive frontend primitives"
+  title="Solstice UI — 开源前端交互动效引擎与组件资产库"
   activeNav="home"
 >
   <SiteSnowOverlay client:load />
@@ -20,14 +27,13 @@ const versions = getPackageVersions();
   <section class="mx-auto max-w-6xl px-5 pt-16 pb-12 sm:px-8 sm:pt-24">
     <div class="max-w-2xl">
       <h1
-        class="text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-[var(--ink)]"
+        class="text-[clamp(2.1rem,4.6vw,3.25rem)] leading-[1.15] font-semibold tracking-[-0.03em] text-[var(--ink)]"
       >
-        Interactive primitives built to outlive your framework.
+        超越单一框架生命周期的前端交互原语。
       </h1>
       <p class="mt-5 max-w-[60ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-        Solstice UI is an open-source collection of zero-dependency TypeScript engines, thin React
-        adapters, and sandboxed visual experiments. Copy full source with shadcn or install
-        versioned packages from npm.
+        Solstice UI 是一个面向社区开放的动效引擎、React 组件库与安全沙盒实验平台。同一份源码同时支持
+        shadcn CLI 一键复制源码与 npm 语义化版本依赖安装。
       </p>
 
       <div class="mt-7 flex flex-wrap items-center gap-3">
@@ -35,27 +41,35 @@ const versions = getPackageVersions();
           href="/ui/winter-snow"
           class="inline-flex items-center rounded-xl bg-[var(--ink)] px-4.5 py-2.5 text-sm font-medium text-[var(--surface)] transition-opacity hover:opacity-90"
         >
-          Explore Winter Snow
+          体验 Winter Snow
         </a>
         <a
           href="/lab"
           class="inline-flex items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4.5 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-subtle)]"
         >
-          Open creative lab
+          逛逛创意实验室
+        </a>
+        <a
+          href="https://github.com/solstice-ui-org/solstice-ui"
+          target="_blank"
+          rel="noreferrer"
+          class="inline-flex items-center rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+        >
+          参与 GitHub 共建
         </a>
       </div>
     </div>
 
-    <!-- Live Dogfooding Stage: snow lands directly on this surface -->
+    <!-- 实时演示舞台：页面飘雪直接堆积在该卡片顶部并结霜 -->
     <div class="mt-14 max-w-3xl">
       <div
         data-snow-pile
         class="rounded-[24px] border border-[var(--border)] bg-[var(--surface-subtle)]/80 p-2.5 shadow-[0_10px_34px_rgba(20,32,51,0.06)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.38)]"
       >
-        <div class="flex items-center justify-between px-3 pb-2.5 pt-1 text-xs text-[var(--ink-secondary)]">
-          <span>Live on this page: add data-snow-pile and data-snow-frost to any element</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 pb-2.5 pt-1 text-xs text-[var(--ink-secondary)]">
+          <span>正在当前页面运行：给任意元素加上 data-snow-pile 与 data-snow-frost 即可生效</span>
           <a href="/ui/winter-snow" class="font-medium text-[var(--accent)] hover:underline">
-            Configure parameters
+            在线调参体验
           </a>
         </div>
 
@@ -65,14 +79,14 @@ const versions = getPackageVersions();
         >
           <div class="relative z-10 grid gap-5 sm:grid-cols-2">
             <div>
-              <p class="text-xs font-semibold text-[var(--ink)]">Copy source via shadcn</p>
+              <p class="text-xs font-semibold text-[var(--ink)]">通过 shadcn CLI 一键复制源码</p>
               <pre
                 class="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--ink)]"
               ><code>npx shadcn@latest add {SITE_URL}/r/winter-snow.json</code></pre>
             </div>
             <div>
               <p class="text-xs font-semibold text-[var(--ink)]">
-                Install versioned package (v{versions.react})
+                通过 npm 安装锁版本依赖（v{versions.react}）
               </p>
               <pre
                 class="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--ink)]"
@@ -84,16 +98,16 @@ const versions = getPackageVersions();
     </div>
   </section>
 
-  <!-- UI Assets -->
+  <!-- UI 资产库 -->
   <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8">
     <div class="mb-6 flex items-baseline justify-between gap-4">
       <div>
-        <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">UI assets</h2>
+        <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">组件资产库</h2>
         <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-          Zero-dependency core engines paired with Tailwind-first React adapters.
+          零依赖纯 TypeScript 核心引擎 + Tailwind-first React 薄封装。
         </p>
       </div>
-      <a href="/ui" class="text-sm font-medium text-[var(--accent)] hover:underline">View all</a>
+      <a href="/ui" class="text-sm font-medium text-[var(--accent)] hover:underline">查看全部</a>
     </div>
 
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -109,8 +123,8 @@ const versions = getPackageVersions();
                 <h3 class="text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
                   {asset.meta.title}
                 </h3>
-                <span class="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-xs capitalize text-[var(--ink-secondary)]">
-                  {asset.meta.status}
+                <span class="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-[var(--ink-secondary)]">
+                  {statusLabels[asset.meta.status] ?? asset.meta.status}
                 </span>
               </div>
               <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
@@ -130,16 +144,16 @@ const versions = getPackageVersions();
     </div>
   </section>
 
-  <!-- Sandboxed Lab -->
+  <!-- 创意实验室 -->
   <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
     <div class="mb-6 flex items-baseline justify-between gap-4">
       <div>
-        <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">Creative lab</h2>
+        <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">创意实验室</h2>
         <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-          Self-contained community HTML and Canvas experiments running in isolated sandboxes.
+          社区贡献的离线单文件 HTML / Canvas 实验，运行在严格隔离的安全沙盒中。
         </p>
       </div>
-      <a href="/lab" class="text-sm font-medium text-[var(--accent)] hover:underline">View all</a>
+      <a href="/lab" class="text-sm font-medium text-[var(--accent)] hover:underline">查看全部</a>
     </div>
 
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -171,19 +185,19 @@ const versions = getPackageVersions();
     </div>
   </section>
 
-  <!-- Works -->
+  <!-- 作品与案例 -->
   {
     works.length > 0 && (
       <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
         <div class="mb-6 flex items-baseline justify-between gap-4">
           <div>
-            <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">Works</h2>
+            <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">作品与案例</h2>
             <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-              End-to-end interfaces and case studies composed with Solstice primitives.
+              使用 Solstice 原语构建的完整交互界面与实践笔记。
             </p>
           </div>
           <a href="/works" class="text-sm font-medium text-[var(--accent)] hover:underline">
-            View all
+            查看全部
           </a>
         </div>
 
@@ -195,7 +209,7 @@ const versions = getPackageVersions();
             >
               <div class="flex items-center justify-between text-xs text-[var(--ink-muted)]">
                 <span>{work.data.year}</span>
-                <span>{work.data.tags.join(', ')}</span>
+                <span>{work.data.tags.join(' / ')}</span>
               </div>
               <h3 class="mt-2 text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
                 {work.data.title}

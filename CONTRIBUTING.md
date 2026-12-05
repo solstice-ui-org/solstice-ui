@@ -1,36 +1,44 @@
-# Contributing to Solstice UI
+# 贡献指南（Contributing）
 
-Thank you for contributing to Solstice UI! Every pull request is validated automatically by CI so adding a new UI primitive or creative lab experiment requires **zero edits to global routes or sidebars**.
+欢迎向 **Solstice UI** 提交 Issue 或 Pull Request！本项目从底层架构上设计了**零配置自动发现与 CI 自动门禁**，新增一个 UI 动效资产或创意实验时，**无需修改任何全局路由、导航或侧边栏文件**。
 
-## 3 Core Rules
+## 3 条核心规范
 
-1. **Core vs. Adapter Separation**: Put rendering math, physics, and browser APIs in `packages/core/src/<slug>/` with zero runtime dependencies and zero CSS framework assumptions. Keep `packages/react/src/<slug>/` thin and Tailwind-first.
-2. **Zero-Config Discovery**: Never hardcode routes, navigation items, or sidebar entries. Add a valid `meta.json` in `registry/ui/<slug>/` or `apps/web/public/labs/<slug>/` and let the site discover it automatically.
-3. **Accessibility & Safety**:
-   - Every continuous animation asset must honor `prefers-reduced-motion: reduce` and pause on `document.visibilitychange`.
-   - Every `/lab` submission must be strictly self-contained offline (no external CDN `<script>` or `<link>` URLs, ≤ 5 MB total, static cover image required).
+1. **核心逻辑与框架解耦（Core vs. Adapter）**：渲染算法、物理模拟、Canvas/WebGL 逻辑请以零运行时依赖、零 CSS 框架依赖的纯 TypeScript 写在 `packages/core/src/<slug>/`；`packages/react/src/<slug>/` 保持为轻量的 Tailwind-first 封装层。
+2. **元数据驱动发现（Zero-Config Discovery）**：不要手改任何全局路由或侧边栏文件。只要在 `registry/ui/<slug>/` 或 `apps/web/public/labs/<slug>/` 放好符合 Schema 的 `meta.json`，网站与 shadcn Registry 就会在构建时自动发现并生成页面。
+3. **无障碍与安全隔离**：
+   - 所有持续运行动画的资产必须默认尊重 `prefers-reduced-motion: reduce`，并在标签页切后台（`document.visibilitychange`）时自动暂停释放资源。
+   - 所有 `/lab` 纯 HTML/JS 实验必须保持完全离线自包含（禁止外链 CDN `<script>` / `<link>`、单实验总大小 ≤ 5 MB、必须提供静态封面图）。
 
-## Adding a UI Asset
+---
 
-1. **Create your engine** in `packages/core/src/<slug>/index.ts` (plus unit tests) and add `"./<slug>"` to `packages/core/package.json` `exports` and `packages/core/tsup.config.ts`.
-2. **Create your React adapter** in `packages/react/src/<slug>/index.tsx` importing from `@solstice-ui/core/<slug>`, and register `"./<slug>"` in `packages/react/package.json` and `packages/react/tsup.config.ts`.
-3. **Add canonical metadata & docs** in `registry/ui/<slug>/`:
-   - `meta.json` (validated by `@solstice-ui/registry-schema`)
-   - `docs.mdx` (English architecture and usage notes)
-   - `preview.react.tsx` (interactive demo wired to `meta.json` controls)
-4. **Verify & record changeset**:
+## 新增一个 UI 资产
+
+1. **编写核心引擎**：在 `packages/core/src/<slug>/index.ts` 实现引擎并补充单元测试，然后在 `packages/core/package.json` 的 `exports` 与 `packages/core/tsup.config.ts` 中登记 `"./<slug>"` 导出。
+2. **编写 React 适配层**：在 `packages/react/src/<slug>/index.tsx` 从 `@solstice-ui/core/<slug>` 导入核心引擎，并在 `packages/react/package.json` 与 `packages/react/tsup.config.ts` 中登记 `"./<slug>"`。
+3. **补充元数据与预览**：在 `registry/ui/<slug>/` 下创建：
+   - `meta.json`（由 `@solstice-ui/registry-schema` 校验，定义分类、标签、参数面板 `controls`、无障碍说明 `accessibility`）
+   - `docs.mdx`（设计原理与使用文档）
+   - `preview.react.tsx`（绑定 `meta.json` 参数的实时预览组件）
+4. **本地校验与登记版本变更**：
    ```bash
    pnpm validate
    pnpm build
    pnpm changeset
    ```
-5. Open a pull request!
+5. 提交 Pull Request 即可。
 
-## Adding a Creative Lab Experiment
+---
 
-1. Create `apps/web/public/labs/<slug>/` containing:
+## 新增一个创意实验（Creative Lab）
+
+1. 在 `apps/web/public/labs/<slug>/` 新建目录并放入：
    - `meta.json`
-   - `index.html` (self-contained, no external CDN URLs)
-   - `cover.svg` or `cover.webp`
-2. Run `pnpm validate:assets && pnpm build`.
-3. Open a pull request!
+   - `index.html`（离线自包含，不可引用外部网络脚本）
+   - `cover.svg` 或 `cover.webp`（列表页静态封面）
+2. 本地执行验证：
+   ```bash
+   pnpm validate:assets
+   pnpm build
+   ```
+3. 提交 Pull Request 即可。

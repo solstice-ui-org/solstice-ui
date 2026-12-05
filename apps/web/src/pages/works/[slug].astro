@@ -15,13 +15,13 @@ const { Content } = await render(work);
 ---
 
 <BaseLayout
-  title={`${work.data.title} — Works — Solstice UI`}
+  title={`${work.data.title} — 作品与案例 — Solstice UI`}
   description={work.data.summary}
   activeNav="works"
 >
   <article class="mx-auto max-w-3xl px-5 pt-14 pb-16 sm:px-8">
     <div class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]">
-      <a href="/works" class="hover:text-[var(--ink)]">Works</a>
+      <a href="/works" class="hover:text-[var(--ink)]">作品</a>
       <span>/</span>
       <span>{work.data.year}</span>
     </div>
@@ -36,7 +36,7 @@ const { Content } = await render(work);
     {
       work.data.featuredAssets.length > 0 && (
         <div class="mt-6 flex flex-wrap items-center gap-2">
-          <span class="text-xs text-[var(--ink-muted)]">Featured assets:</span>
+          <span class="text-xs text-[var(--ink-muted)]">用到的组件资产：</span>
           {work.data.featuredAssets.map((slug) => (
             <a
               href={`/ui/${slug}`}

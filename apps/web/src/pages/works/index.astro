@@ -6,16 +6,15 @@ const works = await getCollection('works');
 ---
 
 <BaseLayout
-  title="Works — Solstice UI"
-  description="Curated interfaces and case studies built with Solstice UI primitives."
+  title="作品与案例 — Solstice UI"
+  description="使用 Solstice UI 动效原语构建的完整界面与案例实践。"
   activeNav="works"
 >
   <section class="mx-auto max-w-6xl px-5 pt-14 pb-16 sm:px-8">
     <div class="max-w-2xl">
-      <h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)]">Works</h1>
+      <h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)]">作品与案例</h1>
       <p class="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
-        Reference interfaces and real-world case studies showcasing how Solstice primitives fit into
-        production applications.
+        展示 Solstice UI 动效与交互原语在真实产品界面中的组合方式与工程实践。
       </p>
     </div>
 
@@ -28,7 +27,7 @@ const works = await getCollection('works');
           >
             <div class="flex items-center justify-between text-xs text-[var(--ink-muted)]">
               <span>{work.data.year}</span>
-              <span>{work.data.tags.join(', ')}</span>
+              <span>{work.data.tags.join(' / ')}</span>
             </div>
             <h2 class="mt-2.5 text-lg font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
               {work.data.title}

@@ -1,19 +1,19 @@
-## Architecture
+## 架构设计
 
-Winter Snow separates its rendering engine from React so you can drop it into any stack:
+Winter Snow 将渲染与物理计算彻底从 React 中抽离，可在任意技术栈中长期复用：
 
-- **`@solstice-ui/core/winter-snow`** owns the DPR-scaled particle canvas, multi-target 1D heightfield snow accumulation with Gaussian deposition + neighbor relaxation, smoothstep corner tapering, and seeded recursive frost crystals.
-- **`@solstice-ui/react/winter-snow`** provides a thin `<WinterSnow />` component and `useWinterSnow()` hook with optional `localStorage` preference persistence and a Tailwind-styled floating toggle pill.
+- **`@solstice-ui/core/winter-snow`**：零依赖纯 TypeScript 引擎，负责高清 DPR 粒子画布、多目标 1D 高度场积雪（高斯沉积 + 邻域松弛平滑 + 圆角平滑收窄）以及确定性随机递归冰晶渲染。
+- **`@solstice-ui/react/winter-snow`**：极薄的 React 封装，提供 `<WinterSnow />` 组件与 `useWinterSnow()` Hook，内置可选 `localStorage` 开关记忆与 Tailwind 样式胶囊按钮。
 
-## Declarative target attributes
+## 声明式挂载属性
 
-You do not need to pass element refs for every surface. Mark any DOM node with two HTML attributes:
+无需为每个需要积雪的元素手动绑定 Ref，只需给任意 DOM 节点加上两个 HTML 属性：
 
-- `data-snow-pile` — snow particles colliding with the element's top rim gradually build a smooth, rounded-corner snowdrift that tracks resizing and scrolling.
-- `data-snow-frost="light | medium | heavy"` — mounts a deterministic crystal frost overlay inside the container (`position: relative; overflow: hidden;`).
+- `data-snow-pile`：雪花落到该元素顶部边缘时会自动碰撞堆积出平滑起伏的雪堆，自动跟随窗口缩放和页面滚动。
+- `data-snow-frost="light | medium | heavy"`：在带有 `position: relative; overflow: hidden` 的容器内边缘自动绘制程序化冰晶霜花，中心内容区保持通透可读。
 
-## Accessibility & resource hygiene
+## 无障碍与性能规范
 
-- Respects `prefers-reduced-motion: reduce` by default.
-- Suspends `requestAnimationFrame` automatically while the browser tab is hidden (`visibilitychange`).
-- `destroy()` disconnects every `ResizeObserver` and `MutationObserver` and removes all generated canvases.
+- 默认遵守系统 `prefers-reduced-motion: reduce` 减少动态偏好。
+- 浏览器标签页切到后台（`visibilitychange`）时自动暂停 `requestAnimationFrame` 循环。
+- `destroy()` 会彻底解绑所有 `ResizeObserver`、`MutationObserver` 并清理创建的 Canvas 节点。

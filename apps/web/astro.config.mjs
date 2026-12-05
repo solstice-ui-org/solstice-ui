@@ -7,7 +7,7 @@ import { defineConfig } from 'astro/config';
 const siteUrl = (
   process.env.PUBLIC_SITE_URL ||
   process.env.CF_PAGES_URL ||
-  'https://solstice-ui.dev'
+  'https://solstice-ui.pages.dev'
 ).replace(/\/$/, '');
 
 export default defineConfig({

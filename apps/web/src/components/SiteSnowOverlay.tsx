@@ -10,6 +10,7 @@ export default function SiteSnowOverlay() {
       frostIntensity="medium"
       theme="auto"
       respectReducedMotion={true}
+      toggleLabel={{ hide: '隐藏下雪', show: '开启下雪' }}
       toggleClassName="!top-[76px] !right-5 sm:!right-8"
     />
   );

@@ -9,19 +9,19 @@ interface Props {
 
 const {
   title,
-  description = 'Open-source, framework-agnostic frontend motion primitives, React adapters, and sandboxed visual experiments.',
+  description = '开源前端交互动效引擎、React 组件库与安全沙盒实验平台，支持 shadcn CLI 一键复制与 npm 双通道分发。',
   activeNav = 'home',
 } = Astro.props;
 
 const navLinks = [
-  { id: 'ui', label: 'UI', href: '/ui' },
-  { id: 'lab', label: 'Lab', href: '/lab' },
-  { id: 'works', label: 'Works', href: '/works' },
+  { id: 'ui', label: '组件', href: '/ui' },
+  { id: 'lab', label: '实验室', href: '/lab' },
+  { id: 'works', label: '作品', href: '/works' },
 ] as const;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -75,7 +75,7 @@ const navLinks = [
           <span>Solstice UI</span>
         </a>
 
-        <nav class="flex items-center gap-1 sm:gap-2" aria-label="Primary">
+        <nav class="flex items-center gap-1 sm:gap-2" aria-label="主导航">
           {
             navLinks.map((item) => (
               <a
@@ -103,7 +103,7 @@ const navLinks = [
           <button
             id="theme-toggle"
             type="button"
-            aria-label="Toggle color theme"
+            aria-label="切换浅色或深色主题"
             class="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
           >
             <span class="dark:hidden">☾</span>
@@ -124,11 +124,27 @@ const navLinks = [
       <div
         class="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-sm text-[var(--ink-secondary)] sm:flex-row sm:items-center sm:justify-between sm:px-8"
       >
-        <p>Solstice UI — Open-source under MIT License. Built with Astro, React, and pnpm.</p>
+        <p>Solstice UI 基于 MIT 协议开源，欢迎提交 Issue 与 PR 共建。</p>
         <div class="flex flex-wrap items-center gap-5">
+          <a
+            href="https://github.com/solstice-ui-org/solstice-ui"
+            target="_blank"
+            rel="noreferrer"
+            class="hover:text-[var(--ink)]"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://www.npmjs.com/package/@solstice-ui/react"
+            target="_blank"
+            rel="noreferrer"
+            class="hover:text-[var(--ink)]"
+          >
+            npm
+          </a>
           <a href="/r/registry.json" class="hover:text-[var(--ink)]">Registry JSON</a>
-          <a href="/ui" class="hover:text-[var(--ink)]">Components</a>
-          <a href="/lab" class="hover:text-[var(--ink)]">Sandboxed Lab</a>
+          <a href="/ui" class="hover:text-[var(--ink)]">组件库</a>
+          <a href="/lab" class="hover:text-[var(--ink)]">实验室</a>
         </div>
       </div>
     </footer>

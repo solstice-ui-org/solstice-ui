@@ -20,7 +20,7 @@ const iframeSrc = `/labs/${lab.slug}/${lab.meta.entry.replace(/^\.\//, '')}`;
 ---
 
 <BaseLayout
-  title={`${lab.meta.title} — Lab — Solstice UI`}
+  title={`${lab.meta.title} — 实验室 — Solstice UI`}
   description={lab.meta.description}
   activeNav="lab"
 >
@@ -28,7 +28,7 @@ const iframeSrc = `/labs/${lab.slug}/${lab.meta.entry.replace(/^\.\//, '')}`;
     <div id="lab-header" class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div class="max-w-2xl">
         <div class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]">
-          <a href="/lab" class="hover:text-[var(--ink)]">Lab</a>
+          <a href="/lab" class="hover:text-[var(--ink)]">实验室</a>
           <span>/</span>
           <span>{lab.meta.createdAt}</span>
         </div>
@@ -47,12 +47,11 @@ const iframeSrc = `/labs/${lab.slug}/${lab.meta.entry.replace(/^\.\//, '')}`;
           rel="noopener noreferrer"
           class="inline-flex items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-subtle)]"
         >
-          Open fullscreen in new tab
+          新标签页全屏体验
         </a>
       </div>
     </div>
 
-    <!-- Hardened sandbox iframe: allow-scripts ONLY (never allow-same-origin) -->
     <div
       id="lab-stage"
       class="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[#07111f]"
@@ -72,15 +71,15 @@ const iframeSrc = `/labs/${lab.slug}/${lab.meta.entry.replace(/^\.\//, '')}`;
         href={`/lab/${lab.slug}`}
         class="fixed top-4 right-4 z-50 hidden rounded-full border border-white/20 bg-slate-950/75 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md hover:bg-slate-900"
       >
-        Exit fullscreen
+        退出全屏
       </a>
     </div>
 
     <div id="lab-meta" class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--ink-muted)]">
       <span>
-        By {lab.meta.authors.map((a) => `${a.name} (@${a.github})`).join(', ')}
+        作者：{lab.meta.authors.map((a) => `${a.name} (@${a.github})`).join(', ')}
       </span>
-      <span>Sandboxed opaque origin (allow-scripts only, offline CSP)</span>
+      <span>独立安全沙盒隔离（仅 allow-scripts，离线 CSP）</span>
     </div>
   </section>
 

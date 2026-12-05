@@ -1,13 +1,12 @@
-# Contributor Covenant Code of Conduct
+# 行为准则（Code of Conduct）
 
-We are committed to providing a welcoming, respectful, and harassment-free experience for everyone contributing to Solstice UI regardless of background, identity, or experience level.
+Solstice UI 致力于为所有社区成员与贡献者提供开放、友善、互相尊重的协作环境，不论背景、资历或技术栈。
 
-## Expected Behavior
+## 我们倡导
 
-- Use welcoming and inclusive language in issues, pull requests, and reviews.
-- Give and accept constructive technical feedback gracefully.
-- Focus on what is best for the open-source community and end users.
+- 在 Issue、Pull Request 和代码评审中使用清晰、友善、具有建设性的表达。
+- 聚焦技术方案本身与最终用户价值，理性接受不同视角。
 
-## Enforcement
+## 执行方式
 
-Maintainers may edit, close, or reject comments, commits, issues, and pull requests that violate this Code of Conduct. Report concerns privately via the repository security/maintainer contact channel.
+维护团队有权编辑、关闭或拒绝违反本准则的评论、Issue 或 PR。如遇不当行为，请通过仓库维护者或安全渠道私下反馈。

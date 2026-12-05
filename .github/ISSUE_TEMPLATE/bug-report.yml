@@ -1,21 +1,21 @@
-name: Bug report
-description: Report an issue in @solstice-ui/core, @solstice-ui/react, shadcn registry JSON, or the website.
+name: 问题反馈（Bug Report）
+description: 反馈 @solstice-ui/core、@solstice-ui/react、shadcn Registry 或官网的问题。
 labels: ["bug"]
 body:
   - type: dropdown
     id: channel
     attributes:
-      label: Distribution channel
+      label: 涉及渠道
       options:
         - shadcn CLI (public/r/*.json)
-        - npm (@solstice-ui/react or @solstice-ui/core)
-        - Website (/ui, /lab, /works)
+        - npm 包 (@solstice-ui/react 或 @solstice-ui/core)
+        - 在线官网 (/ui, /lab, /works)
     validations:
       required: true
   - type: textarea
     id: repro
     attributes:
-      label: Reproduction steps
-      description: Share browser, OS, and minimal reproduction steps.
+      label: 复现步骤
+      description: 请说明浏览器版本、操作系统以及最小复现步骤。
     validations:
       required: true

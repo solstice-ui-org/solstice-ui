@@ -1,18 +1,18 @@
-## Summary
+## 变更说明
 
-- What does this PR add or change?
+- 本次 PR 新增或修改了什么内容？
 
-## Type of Change
+## 变更类型
 
-- [ ] New UI asset (`packages/*` + `registry/ui/<slug>/`)
-- [ ] New Creative Lab experiment (`apps/web/public/labs/<slug>/`)
-- [ ] Bug fix or enhancement to an existing asset
-- [ ] Website / infrastructure / documentation
+- [ ] 新增 UI 资产（`packages/*` + `registry/ui/<slug>/`）
+- [ ] 新增创意沙盒实验（`apps/web/public/labs/<slug>/`）
+- [ ] 修复问题或优化现有资产
+- [ ] 官网 / 工程基建 / 文档更新
 
-## Checklist
+## 自查清单
 
-- [ ] `pnpm validate` passes locally
-- [ ] `pnpm build` passes locally
-- [ ] `prefers-reduced-motion` and `document.visibilitychange` are respected (for animated assets)
-- [ ] No global routes or sidebar files were manually edited
-- [ ] Ran `pnpm changeset` (required when modifying `@solstice-ui/core` or `@solstice-ui/react`)
+- [ ] 本地已通过 `pnpm validate`
+- [ ] 本地已通过 `pnpm build`
+- [ ] 动画类资产已正确处理 `prefers-reduced-motion` 与 `document.visibilitychange`
+- [ ] 未手动修改全局路由或侧边栏文件
+- [ ] 若修改了 `@solstice-ui/core` 或 `@solstice-ui/react`，已执行 `pnpm changeset`

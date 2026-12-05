@@ -31,7 +31,7 @@ export const REPO_ROOT = findRepoRoot();
 export const SITE_URL = (
   process.env.PUBLIC_SITE_URL ||
   process.env.CF_PAGES_URL ||
-  'https://solstice-ui.dev'
+  'https://solstice-ui.pages.dev'
 ).replace(/\/$/, '');
 
 export function getUiAssets(): DiscoveredUiAsset[] {
@@ -84,7 +84,7 @@ export function getUiAssetSourceTabs(asset: DiscoveredUiAsset): SourceTab[] {
       .join('');
     tabs.push({
       id: 'usage',
-      label: 'Usage',
+      label: '快速使用',
       lang: 'tsx',
       code: [
         `import { ${pascal} } from '@solstice-ui/react/${slug}';`,
@@ -95,7 +95,7 @@ export function getUiAssetSourceTabs(asset: DiscoveredUiAsset): SourceTab[] {
         `      <${pascal} storageKey="solstice-${slug}" />`,
         '      <div data-snow-pile className="rounded-2xl border p-4">',
         '        <div data-snow-frost="medium" className="relative overflow-hidden rounded-xl p-4">',
-        '          Your content stays interactive under the overlay.',
+        '          原有内容保持完全可交互，下雪与结霜层不拦截任何点击事件。',
         '        </div>',
         '      </div>',
         '    </main>',

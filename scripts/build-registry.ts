@@ -13,7 +13,7 @@ const OUTPUT_DIR = join(REPO_ROOT, 'apps/web/public/r');
 const HOMEPAGE = (
   process.env.PUBLIC_SITE_URL ||
   process.env.CF_PAGES_URL ||
-  'https://solstice-ui.dev'
+  'https://solstice-ui.pages.dev'
 ).replace(/\/$/, '');
 
 function collectSourceFiles(rootDir: string): string[] {

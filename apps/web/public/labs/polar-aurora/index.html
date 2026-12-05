@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Polar Aurora Ribbons</title>
+  <title>极地极光幕布（Polar Aurora）</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -48,8 +48,8 @@
 <body>
   <canvas id="aurora"></canvas>
   <div class="hud">
-    <span>Move pointer to bend the magnetic field</span>
-    <button id="pause" type="button">Pause</button>
+    <span>移动指针可弯曲极光磁场</span>
+    <button id="pause" type="button">暂停</button>
   </div>
   <script>
     (() => {
@@ -164,10 +164,10 @@
         pointerY = e.clientY / Math.max(1, h);
       });
       window.addEventListener('resize', resize);
-      pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+      pauseBtn.textContent = paused ? '继续' : '暂停';
       pauseBtn.addEventListener('click', () => {
         paused = !paused;
-        pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+        pauseBtn.textContent = paused ? '继续' : '暂停';
       });
 
       resize();

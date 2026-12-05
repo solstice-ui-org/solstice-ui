@@ -1,17 +1,17 @@
 ---
-title: "Seasonal Command Bar"
-summary: "Reference product showcase demonstrating Winter Snow layered over a calm AI prompt composer with zero layout shift."
+title: "冬日指令输入框"
+summary: "展示如何以零侵入方式将 Winter Snow 飘雪、顶边积雪与边缘结霜叠加到真实 AI 指令输入栏上。"
 year: "2026"
-tags: ["Showcase", "Winter Snow", "Canvas"]
+tags: ["案例", "Winter Snow", "Canvas"]
 featuredAssets: ["winter-snow"]
 ---
 
-## Overview
+## 案例说明
 
-The Seasonal Command Bar illustrates how Solstice UI primitives stay completely out of the critical interaction path. Because the snowfall layer mounts as a `pointer-events: none` overlay and discovers surfaces through `data-snow-pile` and `data-snow-frost`, existing form controls, focus rings, and keyboard shortcuts require zero structural changes.
+冬日指令输入框演示了 Solstice UI 原语如何完全不干扰原有业务交互：飘雪层作为 `pointer-events: none` 独立画布运行，并通过 `data-snow-pile` 和 `data-snow-frost` 自动发现页面上的元素，原有的表单输入、键盘焦点和快捷键完全无需修改。
 
-## Integration checklist
+## 接入要点
 
-- Add `data-snow-pile` to the outer composer frame so falling flakes settle along its rounded top border.
-- Add `data-snow-frost="medium"` to the inner input box (`position: relative; overflow: hidden`) so crystalline edges grow around the perimeter while the typing area stays legible.
-- Pass `storageKey` to `<WinterSnow />` so users who dismiss the effect never see it reappear unexpectedly on reload.
+- 给外层卡片容器添加 `data-snow-pile`，雪花落下后会在圆角顶边自然堆积并平滑收窄。
+- 给内层输入框（`position: relative; overflow: hidden`）添加 `data-snow-frost="medium"`，边缘结霜而中心文字区保持清晰可读。
+- 传入 `storageKey` 给 `<WinterSnow />`，用户关闭下雪后会持久化记住偏好，刷新页面不会反复打扰。

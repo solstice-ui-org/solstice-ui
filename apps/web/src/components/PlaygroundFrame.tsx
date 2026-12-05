@@ -9,6 +9,13 @@ const previewModules = import.meta.glob<PreviewModule>(
   { eager: true },
 );
 
+const STATUS_LABELS: Record<UiAssetMeta['status'], string> = {
+  experimental: '实验性',
+  beta: '测试版',
+  stable: '稳定版',
+  deprecated: '已废弃',
+};
+
 function resolvePreviewComponent(slug: string): ComponentType<Record<string, unknown>> | null {
   const suffix = `/registry/ui/${slug}/preview.react.tsx`;
   for (const [path, mod] of Object.entries(previewModules)) {
@@ -45,7 +52,7 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
   const installCommand =
     installChannel === 'shadcn'
       ? `npx shadcn@latest add ${siteUrl}/r/${meta.slug}.json`
-      : `pnpm add @solstice-ui/react`;
+      : 'pnpm add @solstice-ui/react';
 
   const handleCopy = async () => {
     try {
@@ -68,13 +75,12 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
 
   return (
     <div className="space-y-4">
-      {/* Live stage + controls */}
       <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2.5">
           <div className="flex items-center gap-2 text-xs text-[var(--ink-secondary)]">
-            <span className="font-medium text-[var(--ink)]">Live preview</span>
-            <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] capitalize">
-              {meta.status}
+            <span className="font-medium text-[var(--ink)]">实时交互预览</span>
+            <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px]">
+              {STATUS_LABELS[meta.status]}
             </span>
           </div>
 
@@ -85,7 +91,7 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
             >
               {stageTheme === 'light' ? <Moon size={13} /> : <Sun size={13} />}
-              <span>{stageTheme === 'light' ? 'Dark stage' : 'Light stage'}</span>
+              <span>{stageTheme === 'light' ? '深色画布' : '浅色画布'}</span>
             </button>
             <button
               type="button"
@@ -93,7 +99,7 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
             >
               <RotateCcw size={13} />
-              <span>Reset</span>
+              <span>重置</span>
             </button>
           </div>
         </div>
@@ -104,14 +110,14 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
               <PreviewComponent {...values} theme={stageTheme} resetSignal={resetSignal} />
             ) : (
               <div className="flex h-full min-h-[340px] items-center justify-center p-8 text-sm text-[var(--ink-secondary)]">
-                Core-only asset. Inspect the source tabs below for integration examples.
+                纯 Core 核心资产，请查看下方源码与接入示例。
               </div>
             )}
           </div>
 
           {meta.controls.length > 0 && (
             <aside className="border-t border-[var(--border)] bg-[var(--bg)]/70 p-4 lg:border-t-0 lg:border-l">
-              <p className="mb-3.5 text-xs font-semibold text-[var(--ink)]">Parameters</p>
+              <p className="mb-3.5 text-xs font-semibold text-[var(--ink)]">参数调节</p>
               <div className="space-y-4">
                 {meta.controls.map((control: ControlSpec) => {
                   const val = values[control.key];
@@ -207,7 +213,6 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
         </div>
       </div>
 
-      {/* Dual-channel installation bar */}
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5">
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs">
@@ -221,7 +226,7 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]',
               ].join(' ')}
             >
-              shadcn CLI (main)
+              shadcn CLI（同步 main）
             </button>
             <button
               type="button"
@@ -233,13 +238,13 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]',
               ].join(' ')}
             >
-              npm package (v{npmVersion})
+              npm 包（v{npmVersion}）
             </button>
           </div>
           <span className="text-xs text-[var(--ink-muted)]">
             {installChannel === 'shadcn'
-              ? 'Copies self-contained TypeScript & React source directly into your repo'
-              : 'Installs tree-shakeable ESM package with optional styles.css'}
+              ? '将自包含的 TypeScript 引擎与 React 源码直接拷贝进你的仓库'
+              : '安装可 Tree-shake 的 ESM 依赖包（附可选非 Tailwind 样式表）'}
           </span>
         </div>
 
@@ -251,7 +256,7 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
             className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
           >
             {copied ? <Check size={13} /> : <Copy size={13} />}
-            <span>{copied ? 'Copied' : 'Copy'}</span>
+            <span>{copied ? '已复制' : '复制命令'}</span>
           </button>
         </div>
       </div>

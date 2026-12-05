@@ -1,8 +1,8 @@
 {
   "slug": "polar-aurora",
-  "title": "Polar Aurora Ribbons",
-  "description": "Self-contained offline HTML5 canvas experiment rendering layered magnetic aurora curtains over a winter horizon.",
-  "tags": ["canvas", "generative", "offline"],
+  "title": "极地极光幕布（Polar Aurora）",
+  "description": "离线自包含的 HTML5 Canvas 极光实验，移动指针可弯曲磁场并实时改变光幕形态。",
+  "tags": ["canvas", "生成艺术", "离线沙盒"],
   "authors": [
     {
       "name": "Solstice Contributors",

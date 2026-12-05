@@ -1,9 +1,9 @@
 {
   "slug": "winter-snow",
-  "title": "Winter Snow",
-  "description": "Ambient snowfall with real-time 1D heightfield snowdrifts on any element edge and deterministic procedural frost crystals.",
+  "title": "Winter Snow 冬日飘雪",
+  "description": "环境飘雪粒子、任意元素顶边 1D 高度场实时积雪与程序化边缘冰霜结晶，零依赖可声明式挂载。",
   "category": "effect",
-  "tags": ["canvas", "particles", "seasonal", "zero-dependency"],
+  "tags": ["canvas", "粒子", "季节动效", "零依赖"],
   "status": "stable",
   "authors": [
     {
@@ -20,7 +20,7 @@
   "controls": [
     {
       "key": "density",
-      "label": "Snowflake density",
+      "label": "雪花密度",
       "type": "range",
       "default": 90,
       "min": 20,
@@ -29,7 +29,7 @@
     },
     {
       "key": "speed",
-      "label": "Fall speed",
+      "label": "下落速度",
       "type": "range",
       "default": 1.1,
       "min": 0.4,
@@ -39,7 +39,7 @@
     },
     {
       "key": "wind",
-      "label": "Breeze drift",
+      "label": "微风摆动",
       "type": "range",
       "default": 1,
       "min": 0,
@@ -49,7 +49,7 @@
     },
     {
       "key": "maxPileHeight",
-      "label": "Max drift height",
+      "label": "最大积雪厚度",
       "type": "range",
       "default": 9.5,
       "min": 0,
@@ -59,25 +59,25 @@
     },
     {
       "key": "frostIntensity",
-      "label": "Edge frost",
+      "label": "边缘冰霜浓度",
       "type": "select",
       "default": "medium",
       "options": [
-        { "label": "None", "value": "none" },
-        { "label": "Light", "value": "light" },
-        { "label": "Medium", "value": "medium" },
-        { "label": "Heavy", "value": "heavy" }
+        { "label": "关闭", "value": "none" },
+        { "label": "轻霜", "value": "light" },
+        { "label": "适中", "value": "medium" },
+        { "label": "浓霜", "value": "heavy" }
       ]
     },
     {
       "key": "showToggle",
-      "label": "Floating toggle",
+      "label": "显示悬浮开关",
       "type": "boolean",
       "default": true
     }
   ],
   "accessibility": {
-    "reducedMotion": "Automatically stays paused when prefers-reduced-motion: reduce is active unless respectReducedMotion={false} is explicitly passed.",
-    "notes": "All overlay canvases set pointer-events: none and aria-hidden=\"true\"; the optional toggle button exposes aria-pressed and keyboard focus."
+    "reducedMotion": "当系统开启 prefers-reduced-motion: reduce 时默认保持暂停，除非显式传入 respectReducedMotion={false}。",
+    "notes": "所有画布层均设置 pointer-events: none 与 aria-hidden=\"true\"；可选悬浮开关支持键盘焦点与 aria-pressed 状态。"
   }
 }

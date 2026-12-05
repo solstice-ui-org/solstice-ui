@@ -107,3 +107,89 @@ export function subscribeStoredBoolean(
     window.removeEventListener(SOLSTICE_PREF_EVENT, handleCustom);
   };
 }
+
+export const SCOPED_SEASONAL_ATTR = 'data-solstice-scoped';
+const scopedHostCounts = new WeakMap<HTMLElement, number>();
+
+export function acquireScopedSeasonalHost(container: HTMLElement | null | undefined): void {
+  if (!container) return;
+  const next = (scopedHostCounts.get(container) ?? 0) + 1;
+  scopedHostCounts.set(container, next);
+  container.setAttribute(SCOPED_SEASONAL_ATTR, 'true');
+}
+
+export function releaseScopedSeasonalHost(container: HTMLElement | null | undefined): void {
+  if (!container) return;
+  const next = (scopedHostCounts.get(container) ?? 1) - 1;
+  if (next <= 0) {
+    scopedHostCounts.delete(container);
+    container.removeAttribute(SCOPED_SEASONAL_ATTR);
+  } else {
+    scopedHostCounts.set(container, next);
+  }
+}
+
+export function filterSeasonalTargets(
+  nodes: Iterable<HTMLElement>,
+  isScoped: boolean,
+): Set<HTMLElement> {
+  const result = new Set<HTMLElement>();
+  for (const el of nodes) {
+    if (!isScoped && el.closest(`[${SCOPED_SEASONAL_ATTR}="true"]`)) {
+      continue;
+    }
+    result.add(el);
+  }
+  return result;
+}
+
+/**
+ * Measures the true CSS box of an overlay canvas so its backing bitmap aligns
+ * 1:1 with getBoundingClientRect() coordinates even when classic OS scrollbars
+ * make `position: fixed; inset: 0` narrower than `window.innerWidth`.
+ */
+export function syncOverlayCanvasMetrics(
+  canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
+  container?: HTMLElement | null,
+): { width: number; height: number; dpr: number } {
+  const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+
+  let cssWidth = 1;
+  let cssHeight = 1;
+
+  if (container) {
+    const rect = container.getBoundingClientRect();
+    cssWidth = Math.max(1, rect.width);
+    cssHeight = Math.max(1, rect.height);
+  } else {
+    const canvasRect = canvas.getBoundingClientRect();
+    const docEl = typeof document !== 'undefined' ? document.documentElement : null;
+    const rawW =
+      canvasRect.width > 0
+        ? canvasRect.width
+        : docEl && docEl.clientWidth > 0
+          ? docEl.clientWidth
+          : typeof window !== 'undefined'
+            ? window.innerWidth
+            : 1;
+    const rawH =
+      canvasRect.height > 0
+        ? canvasRect.height
+        : docEl && docEl.clientHeight > 0
+          ? docEl.clientHeight
+          : typeof window !== 'undefined'
+            ? window.innerHeight
+            : 1;
+    cssWidth = Math.max(1, rawW);
+    cssHeight = Math.max(1, rawH);
+  }
+
+  const pixelWidth = Math.max(1, Math.round(cssWidth * dpr));
+  const pixelHeight = Math.max(1, Math.round(cssHeight * dpr));
+  canvas.width = pixelWidth;
+  canvas.height = pixelHeight;
+  ctx.setTransform(pixelWidth / cssWidth, 0, 0, pixelHeight / cssHeight, 0, 0);
+
+  return { width: cssWidth, height: cssHeight, dpr };
+}

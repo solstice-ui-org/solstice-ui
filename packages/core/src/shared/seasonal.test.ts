@@ -1,8 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  acquireScopedSeasonalHost,
+  filterSeasonalTargets,
   isWithinDateWindow,
   readStoredBoolean,
+  releaseScopedSeasonalHost,
+  SCOPED_SEASONAL_ATTR,
   subscribeStoredBoolean,
+  syncOverlayCanvasMetrics,
   writeStoredBoolean,
 } from './seasonal';
 
@@ -130,5 +135,62 @@ describe('stored boolean preference sync', () => {
     writeStoredBoolean(undefined, false);
     expect(onChange).not.toHaveBeenCalled();
     expect(() => unsubscribe()).not.toThrow();
+  });
+});
+
+describe('overlay canvas sizing and scoped host isolation', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+  });
+
+  it('sizes unscoped fixed canvas to its true CSS rect (excluding classic scrollbars) instead of window.innerWidth', () => {
+    Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 900, configurable: true });
+    Object.defineProperty(window, 'devicePixelRatio', { value: 2, configurable: true });
+
+    const canvas = document.createElement('canvas');
+    vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 1425,
+      bottom: 900,
+      width: 1425,
+      height: 900,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    const setTransform = vi.fn();
+    const ctx = { setTransform } as unknown as CanvasRenderingContext2D;
+
+    const metrics = syncOverlayCanvasMetrics(canvas, ctx, null);
+    expect(metrics.width).toBe(1425);
+    expect(metrics.height).toBe(900);
+    expect(canvas.width).toBe(2850);
+    expect(canvas.height).toBe(1800);
+    expect(setTransform).toHaveBeenCalledWith(2, 0, 0, 2, 0, 0);
+  });
+
+  it('excludes targets inside scoped seasonal containers from unscoped full-page overlays', () => {
+    const outerTarget = document.createElement('div');
+    const scopedHost = document.createElement('div');
+    const innerTarget = document.createElement('div');
+    scopedHost.appendChild(innerTarget);
+    document.body.append(outerTarget, scopedHost);
+
+    acquireScopedSeasonalHost(scopedHost);
+    expect(scopedHost.getAttribute(SCOPED_SEASONAL_ATTR)).toBe('true');
+
+    const unscopedTargets = filterSeasonalTargets([outerTarget, innerTarget], false);
+    expect(unscopedTargets.has(outerTarget)).toBe(true);
+    expect(unscopedTargets.has(innerTarget)).toBe(false);
+
+    const scopedTargets = filterSeasonalTargets([innerTarget], true);
+    expect(scopedTargets.has(innerTarget)).toBe(true);
+
+    releaseScopedSeasonalHost(scopedHost);
+    expect(scopedHost.hasAttribute(SCOPED_SEASONAL_ATTR)).toBe(false);
   });
 });

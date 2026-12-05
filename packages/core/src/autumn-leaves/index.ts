@@ -1,9 +1,13 @@
 import {
+  acquireScopedSeasonalHost,
+  filterSeasonalTargets,
   isWithinDateWindow,
   readStoredBoolean,
+  releaseScopedSeasonalHost,
   type SeasonalDateWindow,
   type SeasonalPreset,
   subscribeStoredBoolean,
+  syncOverlayCanvasMetrics,
   writeStoredBoolean,
 } from '../shared/seasonal';
 import {
@@ -255,13 +259,15 @@ export function createAutumnLeaves(
 
   const isScoped = Boolean(options.container);
   const host = options.container ?? (typeof document !== 'undefined' ? document.body : null);
+  if (isScoped && options.container) {
+    acquireScopedSeasonalHost(options.container);
+  }
 
   let destroyed = false;
   let running = false;
   let wantRunning = false;
   let rafId: number | null = null;
   let lastTime = 0;
-  let dpr = 1;
   let width = 0;
   let height = 0;
   let nextTargetSeed = 2027;
@@ -460,19 +466,9 @@ export function createAutumnLeaves(
 
   function measureBounds(): void {
     if (!canvas || !ctx) return;
-    dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
-    if (isScoped && options.container) {
-      const rect = options.container.getBoundingClientRect();
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-    } else if (typeof window !== 'undefined') {
-      width = Math.max(1, window.innerWidth);
-      height = Math.max(1, window.innerHeight);
-    }
-
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const measured = syncOverlayCanvasMetrics(canvas, ctx, isScoped ? options.container : null);
+    width = measured.width;
+    height = measured.height;
   }
 
   function updateTargetRects(refreshRadii = true): void {
@@ -498,8 +494,9 @@ export function createAutumnLeaves(
     if (destroyed || typeof document === 'undefined') return;
     const scopeRoot: ParentNode = options.container ?? document;
 
-    const matchedNodes = new Set<HTMLElement>(
-      Array.from(scopeRoot.querySelectorAll<HTMLElement>(options.pileSelector)),
+    const matchedNodes = filterSeasonalTargets(
+      scopeRoot.querySelectorAll<HTMLElement>(options.pileSelector),
+      isScoped,
     );
 
     for (const [el] of targets) {
@@ -580,6 +577,8 @@ export function createAutumnLeaves(
 
   if (options.container) {
     resizeObserver?.observe(options.container);
+  } else if (canvas) {
+    resizeObserver?.observe(canvas);
   }
   if (typeof window !== 'undefined') {
     window.addEventListener('resize', onResize, { passive: true });
@@ -940,6 +939,9 @@ export function createAutumnLeaves(
     targets.clear();
     leaves.length = 0;
     canvas?.remove();
+    if (isScoped && options.container) {
+      releaseScopedSeasonalHost(options.container);
+    }
   }
 
   measureBounds();

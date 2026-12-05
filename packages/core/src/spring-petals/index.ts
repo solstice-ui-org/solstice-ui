@@ -1,9 +1,13 @@
 import {
+  acquireScopedSeasonalHost,
+  filterSeasonalTargets,
   isWithinDateWindow,
   readStoredBoolean,
+  releaseScopedSeasonalHost,
   type SeasonalDateWindow,
   type SeasonalPreset,
   subscribeStoredBoolean,
+  syncOverlayCanvasMetrics,
   writeStoredBoolean,
 } from '../shared/seasonal';
 import { type PetalGlowIntensity, parsePetalGlowIntensity, renderPetalGlowOverlay } from './glow';
@@ -286,6 +290,9 @@ export function createSpringPetals(
 
   const isScoped = Boolean(options.container);
   const host = options.container ?? (typeof document !== 'undefined' ? document.body : null);
+  if (isScoped && options.container) {
+    acquireScopedSeasonalHost(options.container);
+  }
 
   let destroyed = false;
   let running = false;
@@ -484,19 +491,14 @@ export function createSpringPetals(
 
   function measureBounds(): void {
     if (!petalCanvas || !ctx) return;
-    dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
-    if (isScoped && options.container) {
-      const rect = options.container.getBoundingClientRect();
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-    } else if (typeof window !== 'undefined') {
-      width = Math.max(1, window.innerWidth);
-      height = Math.max(1, window.innerHeight);
-    }
-
-    petalCanvas.width = Math.round(width * dpr);
-    petalCanvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const measured = syncOverlayCanvasMetrics(
+      petalCanvas,
+      ctx,
+      isScoped ? options.container : null,
+    );
+    width = measured.width;
+    height = measured.height;
+    dpr = measured.dpr;
   }
 
   function renderAllGlow(): void {
@@ -535,8 +537,9 @@ export function createSpringPetals(
     if (destroyed || typeof document === 'undefined') return;
     const scopeRoot: ParentNode = options.container ?? document;
 
-    const restNodes = new Set<HTMLElement>(
-      Array.from(scopeRoot.querySelectorAll<HTMLElement>(options.restSelector)),
+    const restNodes = filterSeasonalTargets(
+      scopeRoot.querySelectorAll<HTMLElement>(options.restSelector),
+      isScoped,
     );
     for (const [el] of restTargets) {
       if (!restNodes.has(el)) {
@@ -555,8 +558,9 @@ export function createSpringPetals(
       }
     }
 
-    const glowNodes = new Set<HTMLElement>(
-      Array.from(scopeRoot.querySelectorAll<HTMLElement>(options.glowSelector)),
+    const glowNodes = filterSeasonalTargets(
+      scopeRoot.querySelectorAll<HTMLElement>(options.glowSelector),
+      isScoped,
     );
     for (const [el, target] of glowTargets) {
       if (!glowNodes.has(el)) {
@@ -673,6 +677,8 @@ export function createSpringPetals(
 
   if (options.container) {
     resizeObserver?.observe(options.container);
+  } else if (petalCanvas) {
+    resizeObserver?.observe(petalCanvas);
   }
   if (typeof window !== 'undefined') {
     window.addEventListener('resize', onResize, { passive: true });
@@ -1082,6 +1088,9 @@ export function createSpringPetals(
     restTargets.clear();
     petals.length = 0;
     petalCanvas?.remove();
+    if (isScoped && options.container) {
+      releaseScopedSeasonalHost(options.container);
+    }
   }
 
   measureBounds();

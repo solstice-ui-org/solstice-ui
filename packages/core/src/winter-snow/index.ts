@@ -1,9 +1,13 @@
 import {
+  acquireScopedSeasonalHost,
+  filterSeasonalTargets,
   isWithinDateWindow,
   readStoredBoolean,
+  releaseScopedSeasonalHost,
   type SeasonalDateWindow,
   type SeasonalPreset,
   subscribeStoredBoolean,
+  syncOverlayCanvasMetrics,
   writeStoredBoolean,
 } from '../shared/seasonal';
 import { type FrostIntensity, parseFrostIntensity, renderFrostOverlay } from './frost';
@@ -255,6 +259,9 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
 
   const isScoped = Boolean(options.container);
   const host = options.container ?? (typeof document !== 'undefined' ? document.body : null);
+  if (isScoped && options.container) {
+    acquireScopedSeasonalHost(options.container);
+  }
 
   let destroyed = false;
   let running = false;
@@ -357,19 +364,10 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
 
   function measureBounds(): void {
     if (!snowCanvas || !ctx) return;
-    dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
-    if (isScoped && options.container) {
-      const rect = options.container.getBoundingClientRect();
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-    } else if (typeof window !== 'undefined') {
-      width = Math.max(1, window.innerWidth);
-      height = Math.max(1, window.innerHeight);
-    }
-
-    snowCanvas.width = Math.round(width * dpr);
-    snowCanvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const measured = syncOverlayCanvasMetrics(snowCanvas, ctx, isScoped ? options.container : null);
+    width = measured.width;
+    height = measured.height;
+    dpr = measured.dpr;
   }
 
   function renderAllFrost(): void {
@@ -413,8 +411,9 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
     if (destroyed || typeof document === 'undefined') return;
     const scopeRoot: ParentNode = options.container ?? document;
 
-    const pileNodes = new Set<HTMLElement>(
-      Array.from(scopeRoot.querySelectorAll<HTMLElement>(options.pileSelector)),
+    const pileNodes = filterSeasonalTargets(
+      scopeRoot.querySelectorAll<HTMLElement>(options.pileSelector),
+      isScoped,
     );
     for (const [el] of pileTargets) {
       if (!pileNodes.has(el)) {
@@ -439,8 +438,9 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
       }
     }
 
-    const frostNodes = new Set<HTMLElement>(
-      Array.from(scopeRoot.querySelectorAll<HTMLElement>(options.frostSelector)),
+    const frostNodes = filterSeasonalTargets(
+      scopeRoot.querySelectorAll<HTMLElement>(options.frostSelector),
+      isScoped,
     );
     for (const [el, target] of frostTargets) {
       if (!frostNodes.has(el)) {
@@ -553,6 +553,8 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
 
   if (options.container) {
     resizeObserver?.observe(options.container);
+  } else if (snowCanvas) {
+    resizeObserver?.observe(snowCanvas);
   }
   if (typeof window !== 'undefined') {
     window.addEventListener('resize', onResize, { passive: true });
@@ -877,6 +879,9 @@ export function createWinterSnow(initialOptions: WinterSnowOptions = {}): Winter
     frostTargets.clear();
     pileTargets.clear();
     snowCanvas?.remove();
+    if (isScoped && options.container) {
+      releaseScopedSeasonalHost(options.container);
+    }
   }
 
   measureBounds();

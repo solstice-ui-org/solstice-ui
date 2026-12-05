@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polar Aurora Ribbons</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #07111f;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(8, 17, 31, 0.72);
+      border: 1px solid rgba(186, 220, 255, 0.16);
+      color: #d9e9fb;
+      font-size: 12px;
+      backdrop-filter: blur(8px);
+    }
+    button {
+      border: 1px solid rgba(186, 220, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #eef6ff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { background: rgba(255, 255, 255, 0.16); }
+  </style>
+</head>
+<body>
+  <canvas id="aurora"></canvas>
+  <div class="hud">
+    <span>Move pointer to bend the magnetic field</span>
+    <button id="pause" type="button">Pause</button>
+  </div>
+  <script>
+    (() => {
+      const canvas = document.getElementById('aurora');
+      const ctx = canvas.getContext('2d');
+      const pauseBtn = document.getElementById('pause');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let paused = reduced;
+      let pointerX = 0.5;
+      let pointerY = 0.4;
+      let w = 0;
+      let h = 0;
+      let time = 0;
+      let last = performance.now();
+
+      const stars = Array.from({ length: 90 }, (_, i) => ({
+        x: ((i * 73.13) % 100) / 100,
+        y: ((i * 39.71) % 68) / 100,
+        r: 0.6 + (i % 4) * 0.35,
+        p: i * 0.7,
+      }));
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawRibbon(phase, yRatio, amplitude, hueA, hueB, alpha) {
+        const steps = 42;
+        const grad = ctx.createLinearGradient(0, h * (yRatio - 0.26), 0, h * (yRatio + 0.18));
+        grad.addColorStop(0, `hsla(${hueB}, 85%, 72%, 0)`);
+        grad.addColorStop(0.5, `hsla(${hueA}, 82%, 64%, ${alpha})`);
+        grad.addColorStop(1, `hsla(${hueB}, 76%, 56%, 0)`);
+
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const x = u * w;
+          const bend = (pointerX - 0.5) * 90 * Math.sin(u * Math.PI);
+          const wave =
+            Math.sin(u * 5.2 + time * 0.55 + phase) * amplitude +
+            Math.cos(u * 9.5 - time * 0.35 + phase * 1.4) * (amplitude * 0.42);
+          const y = h * yRatio + wave + bend * 0.25 + (pointerY - 0.5) * 28;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let i = steps; i >= 0; i--) {
+          const u = i / steps;
+          const x = u * w;
+          const wave =
+            Math.sin(u * 5.2 + time * 0.55 + phase) * amplitude +
+            Math.cos(u * 9.5 - time * 0.35 + phase * 1.4) * (amplitude * 0.42);
+          const curtainHeight = 95 + Math.sin(u * 4 + time * 0.4 + phase) * 35;
+          const y = h * yRatio + wave - curtainHeight;
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      function render(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (!paused) time += dt;
+
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#07111f');
+        sky.addColorStop(0.7, '#0f223b');
+        sky.addColorStop(1, '#152e4d');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        for (const s of stars) {
+          const twinkle = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(time * 1.4 + s.p));
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(225, 240, 255, ${twinkle})`;
+          ctx.fill();
+        }
+
+        ctx.globalCompositeOperation = 'screen';
+        drawRibbon(0.2, 0.48, 36, 162, 206, 0.46);
+        drawRibbon(2.1, 0.42, 46, 195, 242, 0.36);
+        drawRibbon(4.0, 0.54, 28, 152, 188, 0.32);
+        ctx.globalCompositeOperation = 'source-over';
+
+        // Crisp polar mountain silhouette
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.85);
+        ctx.lineTo(w * 0.18, h * 0.74);
+        ctx.lineTo(w * 0.34, h * 0.81);
+        ctx.lineTo(w * 0.54, h * 0.69);
+        ctx.lineTo(w * 0.72, h * 0.79);
+        ctx.lineTo(w * 0.89, h * 0.72);
+        ctx.lineTo(w, h * 0.78);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fillStyle = '#07101c';
+        ctx.fill();
+
+        requestAnimationFrame(render);
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        pointerX = e.clientX / Math.max(1, w);
+        pointerY = e.clientY / Math.max(1, h);
+      });
+      window.addEventListener('resize', resize);
+      pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+      pauseBtn.addEventListener('click', () => {
+        paused = !paused;
+        pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+      });
+
+      resize();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

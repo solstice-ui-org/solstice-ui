@@ -1,0 +1,35 @@
+{
+  "name": "solstice-ui-monorepo",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm build:packages && pnpm build:registry && turbo run dev --filter=@solstice-ui/web",
+    "build:packages": "turbo run build --filter=./packages/*",
+    "build:registry": "tsx scripts/build-registry.ts",
+    "validate:assets": "tsx scripts/validate-assets.ts",
+    "build": "pnpm build:packages && pnpm validate:assets && pnpm build:registry && turbo run build --filter=@solstice-ui/web",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "validate": "pnpm lint && pnpm typecheck && pnpm test && pnpm validate:assets && pnpm build:registry",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build:packages && changeset publish"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@changesets/cli": "^3.1.0",
+    "@types/node": "^22.15.0",
+    "tsx": "^4.23.15",
+    "turbo": "^2.11.13",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "zod": "^3.25.76"
+  }
+}

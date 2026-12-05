@@ -1,0 +1,83 @@
+{
+  "slug": "winter-snow",
+  "title": "Winter Snow",
+  "description": "Ambient snowfall with real-time 1D heightfield snowdrifts on any element edge and deterministic procedural frost crystals.",
+  "category": "effect",
+  "tags": ["canvas", "particles", "seasonal", "zero-dependency"],
+  "status": "stable",
+  "authors": [
+    {
+      "name": "Solstice Contributors",
+      "github": "solstice-ui-org"
+    }
+  ],
+  "adapters": {
+    "core": "winter-snow",
+    "react": "winter-snow"
+  },
+  "dependencies": [],
+  "registryDependencies": [],
+  "controls": [
+    {
+      "key": "density",
+      "label": "Snowflake density",
+      "type": "range",
+      "default": 90,
+      "min": 20,
+      "max": 240,
+      "step": 10
+    },
+    {
+      "key": "speed",
+      "label": "Fall speed",
+      "type": "range",
+      "default": 1.1,
+      "min": 0.4,
+      "max": 2.4,
+      "step": 0.1,
+      "unit": "×"
+    },
+    {
+      "key": "wind",
+      "label": "Breeze drift",
+      "type": "range",
+      "default": 1,
+      "min": 0,
+      "max": 2.5,
+      "step": 0.1,
+      "unit": "×"
+    },
+    {
+      "key": "maxPileHeight",
+      "label": "Max drift height",
+      "type": "range",
+      "default": 9.5,
+      "min": 0,
+      "max": 16,
+      "step": 0.5,
+      "unit": "px"
+    },
+    {
+      "key": "frostIntensity",
+      "label": "Edge frost",
+      "type": "select",
+      "default": "medium",
+      "options": [
+        { "label": "None", "value": "none" },
+        { "label": "Light", "value": "light" },
+        { "label": "Medium", "value": "medium" },
+        { "label": "Heavy", "value": "heavy" }
+      ]
+    },
+    {
+      "key": "showToggle",
+      "label": "Floating toggle",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "accessibility": {
+    "reducedMotion": "Automatically stays paused when prefers-reduced-motion: reduce is active unless respectReducedMotion={false} is explicitly passed.",
+    "notes": "All overlay canvases set pointer-events: none and aria-hidden=\"true\"; the optional toggle button exposes aria-pressed and keyboard focus."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@solstice-ui/core": ["../../packages/core/src/index.ts"],
+      "@solstice-ui/core/*": ["../../packages/core/src/*/index.ts"],
+      "@solstice-ui/react": ["../../packages/react/src/index.ts"],
+      "@solstice-ui/react/*": ["../../packages/react/src/*/index.tsx"],
+      "react": ["./node_modules/@types/react/index.d.ts"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime.d.ts"],
+      "react/jsx-dev-runtime": ["./node_modules/@types/react/jsx-dev-runtime.d.ts"]
+    }
+  },
+  "include": [".astro/types.d.ts", "src", "../../registry"]
+}

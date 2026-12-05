@@ -1,0 +1,9 @@
+# Core infrastructure requires maintainer review
+/packages/registry-schema/ @Rotic-h
+/scripts/ @Rotic-h
+/.github/ @Rotic-h
+/apps/web/src/ @Rotic-h
+/apps/web/public/_headers @Rotic-h
+/apps/web/vercel.json @Rotic-h
+/turbo.json @Rotic-h
+/pnpm-workspace.yaml @Rotic-h

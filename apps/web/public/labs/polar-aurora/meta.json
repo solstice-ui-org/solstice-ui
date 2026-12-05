@@ -1,0 +1,16 @@
+{
+  "slug": "polar-aurora",
+  "title": "Polar Aurora Ribbons",
+  "description": "Self-contained offline HTML5 canvas experiment rendering layered magnetic aurora curtains over a winter horizon.",
+  "tags": ["canvas", "generative", "offline"],
+  "authors": [
+    {
+      "name": "Solstice Contributors",
+      "github": "solstice-ui-org"
+    }
+  ],
+  "createdAt": "2026-12-05",
+  "entry": "./index.html",
+  "cover": "./cover.svg",
+  "aspectRatio": "16/10"
+}

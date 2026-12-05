@@ -1,0 +1,26 @@
+name: Propose a new UI asset or Lab experiment
+description: Suggest a new motion primitive, component, or creative sandbox experiment.
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Asset type
+      options:
+        - UI Asset (Core engine + React adapter + shadcn registry)
+        - Core-only Engine (Zero-dependency TypeScript)
+        - Creative Lab Experiment (Standalone HTML/Canvas)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What should it do?
+      description: Describe the visual behavior, interaction model, and reference inspiration.
+    validations:
+      required: true
+  - type: textarea
+    id: accessibility
+    attributes:
+      label: Reduced-motion & accessibility plan
+      description: How should the effect behave when prefers-reduced-motion is enabled?

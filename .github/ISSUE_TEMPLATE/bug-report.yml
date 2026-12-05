@@ -1,0 +1,21 @@
+name: Bug report
+description: Report an issue in @solstice-ui/core, @solstice-ui/react, shadcn registry JSON, or the website.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Distribution channel
+      options:
+        - shadcn CLI (public/r/*.json)
+        - npm (@solstice-ui/react or @solstice-ui/core)
+        - Website (/ui, /lab, /works)
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Share browser, OS, and minimal reproduction steps.
+    validations:
+      required: true

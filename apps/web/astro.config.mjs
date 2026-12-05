@@ -1,0 +1,26 @@
+import { fileURLToPath } from 'node:url';
+import mdx from '@astrojs/mdx';
+import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  site: process.env.PUBLIC_SITE_URL || 'https://solstice-ui.dev',
+  output: 'static',
+  integrations: [react(), mdx()],
+  vite: {
+    plugins: [tailwindcss()],
+    resolve: {
+      dedupe: ['react', 'react-dom'],
+      alias: {
+        '@solstice-ui/react': fileURLToPath(new URL('../../packages/react/src', import.meta.url)),
+        '@solstice-ui/core': fileURLToPath(new URL('../../packages/core/src', import.meta.url)),
+      },
+    },
+    server: {
+      fs: {
+        allow: ['../..'],
+      },
+    },
+  },
+});

@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const works = await getCollection('works');
+  return works.map((work) => ({
+    params: { slug: work.id },
+    props: { work },
+  }));
+}
+
+const { work } = Astro.props;
+const { Content } = await render(work);
+---
+
+<BaseLayout
+  title={`${work.data.title} — Works — Solstice UI`}
+  description={work.data.summary}
+  activeNav="works"
+>
+  <article class="mx-auto max-w-3xl px-5 pt-14 pb-16 sm:px-8">
+    <div class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]">
+      <a href="/works" class="hover:text-[var(--ink)]">Works</a>
+      <span>/</span>
+      <span>{work.data.year}</span>
+    </div>
+
+    <h1 class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)]">
+      {work.data.title}
+    </h1>
+    <p class="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+      {work.data.summary}
+    </p>
+
+    {
+      work.data.featuredAssets.length > 0 && (
+        <div class="mt-6 flex flex-wrap items-center gap-2">
+          <span class="text-xs text-[var(--ink-muted)]">Featured assets:</span>
+          {work.data.featuredAssets.map((slug) => (
+            <a
+              href={`/ui/${slug}`}
+              class="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--accent)] hover:border-[var(--border-strong)]"
+            >
+              {slug}
+            </a>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="solstice-prose mt-8 border-t border-[var(--border)] pt-6">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

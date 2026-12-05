@@ -1,0 +1,17 @@
+---
+title: "Seasonal Command Bar"
+summary: "Reference product showcase demonstrating Winter Snow layered over a calm AI prompt composer with zero layout shift."
+year: "2026"
+tags: ["Showcase", "Winter Snow", "Canvas"]
+featuredAssets: ["winter-snow"]
+---
+
+## Overview
+
+The Seasonal Command Bar illustrates how Solstice UI primitives stay completely out of the critical interaction path. Because the snowfall layer mounts as a `pointer-events: none` overlay and discovers surfaces through `data-snow-pile` and `data-snow-frost`, existing form controls, focus rings, and keyboard shortcuts require zero structural changes.
+
+## Integration checklist
+
+- Add `data-snow-pile` to the outer composer frame so falling flakes settle along its rounded top border.
+- Add `data-snow-frost="medium"` to the inner input box (`position: relative; overflow: hidden`) so crystalline edges grow around the perimeter while the typing area stays legible.
+- Pass `storageKey` to `<WinterSnow />` so users who dismiss the effect never see it reappear unexpectedly on reload.

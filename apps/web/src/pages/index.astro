@@ -1,0 +1,212 @@
+---
+import { getCollection } from 'astro:content';
+import SiteSnowOverlay from '../components/SiteSnowOverlay';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLabExperiments, getPackageVersions, getUiAssets, SITE_URL } from '../lib/catalog';
+
+const uiAssets = getUiAssets();
+const labs = getLabExperiments();
+const works = await getCollection('works');
+const versions = getPackageVersions();
+---
+
+<BaseLayout
+  title="Solstice UI — Open-source interactive frontend primitives"
+  activeNav="home"
+>
+  <SiteSnowOverlay client:load />
+
+  <!-- Hero -->
+  <section class="mx-auto max-w-6xl px-5 pt-16 pb-12 sm:px-8 sm:pt-24">
+    <div class="max-w-2xl">
+      <h1
+        class="text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-[var(--ink)]"
+      >
+        Interactive primitives built to outlive your framework.
+      </h1>
+      <p class="mt-5 max-w-[60ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+        Solstice UI is an open-source collection of zero-dependency TypeScript engines, thin React
+        adapters, and sandboxed visual experiments. Copy full source with shadcn or install
+        versioned packages from npm.
+      </p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a
+          href="/ui/winter-snow"
+          class="inline-flex items-center rounded-xl bg-[var(--ink)] px-4.5 py-2.5 text-sm font-medium text-[var(--surface)] transition-opacity hover:opacity-90"
+        >
+          Explore Winter Snow
+        </a>
+        <a
+          href="/lab"
+          class="inline-flex items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4.5 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-subtle)]"
+        >
+          Open creative lab
+        </a>
+      </div>
+    </div>
+
+    <!-- Live Dogfooding Stage: snow lands directly on this surface -->
+    <div class="mt-14 max-w-3xl">
+      <div
+        data-snow-pile
+        class="rounded-[24px] border border-[var(--border)] bg-[var(--surface-subtle)]/80 p-2.5 shadow-[0_10px_34px_rgba(20,32,51,0.06)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.38)]"
+      >
+        <div class="flex items-center justify-between px-3 pb-2.5 pt-1 text-xs text-[var(--ink-secondary)]">
+          <span>Live on this page: add data-snow-pile and data-snow-frost to any element</span>
+          <a href="/ui/winter-snow" class="font-medium text-[var(--accent)] hover:underline">
+            Configure parameters
+          </a>
+        </div>
+
+        <div
+          data-snow-frost="medium"
+          class="relative overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+        >
+          <div class="relative z-10 grid gap-5 sm:grid-cols-2">
+            <div>
+              <p class="text-xs font-semibold text-[var(--ink)]">Copy source via shadcn</p>
+              <pre
+                class="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--ink)]"
+              ><code>npx shadcn@latest add {SITE_URL}/r/winter-snow.json</code></pre>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-[var(--ink)]">
+                Install versioned package (v{versions.react})
+              </p>
+              <pre
+                class="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-xs text-[var(--ink)]"
+              ><code>pnpm add @solstice-ui/react</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UI Assets -->
+  <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+    <div class="mb-6 flex items-baseline justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">UI assets</h2>
+        <p class="mt-1 text-sm text-[var(--ink-secondary)]">
+          Zero-dependency core engines paired with Tailwind-first React adapters.
+        </p>
+      </div>
+      <a href="/ui" class="text-sm font-medium text-[var(--accent)] hover:underline">View all</a>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        uiAssets.map((asset) => (
+          <a
+            href={`/ui/${asset.slug}`}
+            data-snow-pile
+            class="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--border-strong)]"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
+                  {asset.meta.title}
+                </h3>
+                <span class="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-xs capitalize text-[var(--ink-secondary)]">
+                  {asset.meta.status}
+                </span>
+              </div>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                {asset.meta.description}
+              </p>
+            </div>
+            <div class="mt-5 flex flex-wrap gap-1.5">
+              {asset.meta.tags.map((tag) => (
+                <span class="rounded-md border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--ink-muted)]">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Sandboxed Lab -->
+  <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+    <div class="mb-6 flex items-baseline justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">Creative lab</h2>
+        <p class="mt-1 text-sm text-[var(--ink-secondary)]">
+          Self-contained community HTML and Canvas experiments running in isolated sandboxes.
+        </p>
+      </div>
+      <a href="/lab" class="text-sm font-medium text-[var(--accent)] hover:underline">View all</a>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        labs.map((lab) => (
+          <a
+            href={`/lab/${lab.slug}`}
+            class="group overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[var(--border-strong)]"
+          >
+            <div class="aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[#07111f]">
+              <img
+                src={`/labs/${lab.slug}/${lab.meta.cover.replace(/^\.\//, '')}`}
+                alt={lab.meta.title}
+                loading="lazy"
+                class="h-full w-full object-cover"
+              />
+            </div>
+            <div class="p-4">
+              <h3 class="text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
+                {lab.meta.title}
+              </h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                {lab.meta.description}
+              </p>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Works -->
+  {
+    works.length > 0 && (
+      <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+        <div class="mb-6 flex items-baseline justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">Works</h2>
+            <p class="mt-1 text-sm text-[var(--ink-secondary)]">
+              End-to-end interfaces and case studies composed with Solstice primitives.
+            </p>
+          </div>
+          <a href="/works" class="text-sm font-medium text-[var(--accent)] hover:underline">
+            View all
+          </a>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          {works.map((work) => (
+            <a
+              href={`/works/${work.id}`}
+              class="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--border-strong)]"
+            >
+              <div class="flex items-center justify-between text-xs text-[var(--ink-muted)]">
+                <span>{work.data.year}</span>
+                <span>{work.data.tags.join(', ')}</span>
+              </div>
+              <h3 class="mt-2 text-base font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
+                {work.data.title}
+              </h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                {work.data.summary}
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

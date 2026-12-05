@@ -1,0 +1,55 @@
+{
+  "name": "@solstice-ui/react",
+  "version": "0.1.0",
+  "description": "Tailwind-first React adapters for Solstice UI open-source effects and interactive primitives.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": ["./dist/styles.css"],
+  "homepage": "https://github.com/solstice-ui-org/solstice-ui#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solstice-ui-org/solstice-ui.git",
+    "directory": "packages/react"
+  },
+  "bugs": {
+    "url": "https://github.com/solstice-ui-org/solstice-ui/issues"
+  },
+  "keywords": ["solstice-ui", "react", "tailwindcss", "shadcn", "animation", "snow"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": ["dist", "README.md"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./winter-snow": {
+      "types": "./dist/winter-snow/index.d.ts",
+      "import": "./dist/winter-snow/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "dependencies": {
+    "@solstice-ui/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "scripts": {
+    "build": "tsup && cp src/styles.css dist/styles.css",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "happy-dom": "^21.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

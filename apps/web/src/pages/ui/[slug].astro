@@ -1,0 +1,154 @@
+---
+import type { DiscoveredUiAsset } from '@solstice-ui/registry-schema';
+import CodeTabs from '../../components/CodeTabs.astro';
+import PlaygroundFrame from '../../components/PlaygroundFrame';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  getPackageVersions,
+  getUiAssets,
+  getUiAssetSourceTabs,
+  SITE_URL,
+} from '../../lib/catalog';
+
+export function getStaticPaths() {
+  const assets = getUiAssets();
+  return assets.map((asset) => ({
+    params: { slug: asset.slug },
+    props: { asset, allAssets: assets },
+  }));
+}
+
+interface Props {
+  asset: DiscoveredUiAsset;
+  allAssets: DiscoveredUiAsset[];
+}
+
+const { asset, allAssets } = Astro.props;
+const sourceTabs = getUiAssetSourceTabs(asset);
+const versions = getPackageVersions();
+
+const docsModules = import.meta.glob<{ default: any }>('../../../../registry/ui/*/docs.mdx', {
+  eager: true,
+});
+const docsEntry = Object.entries(docsModules).find(([path]) =>
+  path.endsWith(`/registry/ui/${asset.slug}/docs.mdx`),
+);
+const DocsContent = docsEntry?.[1]?.default;
+
+const groupedAssets = allAssets.reduce<Record<string, DiscoveredUiAsset[]>>((acc, item) => {
+  const key = item.meta.category;
+  acc[key] ??= [];
+  acc[key].push(item);
+  return acc;
+}, {});
+---
+
+<BaseLayout
+  title={`${asset.meta.title} — Solstice UI`}
+  description={asset.meta.description}
+  activeNav="ui"
+>
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 pt-10 pb-16 sm:px-8 lg:grid-cols-[210px_minmax(0,1fr)]">
+    <!-- Auto-discovered sidebar -->
+    <aside class="hidden lg:block">
+      <div class="sticky top-22 space-y-6">
+        {
+          Object.entries(groupedAssets).map(([category, items]) => (
+            <div>
+              <p class="mb-2 text-xs font-semibold capitalize text-[var(--ink-muted)]">
+                {category}
+              </p>
+              <ul class="space-y-1">
+                {items.map((item) => (
+                  <li>
+                    <a
+                      href={`/ui/${item.slug}`}
+                      aria-current={item.slug === asset.slug ? 'page' : undefined}
+                      class:list={[
+                        'block rounded-lg px-2.5 py-1.5 text-sm transition-colors',
+                        item.slug === asset.slug
+                          ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                          : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]',
+                      ]}
+                    >
+                      {item.meta.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </aside>
+
+    <!-- Main documentation column -->
+    <article class="min-w-0 space-y-8">
+      <header class="space-y-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">
+          <a href="/ui" class="hover:text-[var(--ink)]">UI</a>
+          <span>/</span>
+          <span class="capitalize">{asset.meta.category}</span>
+          <span class="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 capitalize">
+            {asset.meta.status}
+          </span>
+        </div>
+
+        <h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)]">
+          {asset.meta.title}
+        </h1>
+        <p class="max-w-[68ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+          {asset.meta.description}
+        </p>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          {
+            asset.meta.tags.map((tag) => (
+              <span class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-xs text-[var(--ink-secondary)]">
+                {tag}
+              </span>
+            ))
+          }
+        </div>
+      </header>
+
+      <!-- Live interactive stage + parameter controls + install commands -->
+      <PlaygroundFrame
+        client:load
+        meta={asset.meta}
+        siteUrl={SITE_URL}
+        npmVersion={versions.react}
+      />
+
+      <!-- Build-time Shiki highlighted source tabs -->
+      <section class="space-y-3">
+        <h2 class="text-lg font-semibold tracking-[-0.015em] text-[var(--ink)]">Source code</h2>
+        <CodeTabs tabs={sourceTabs} />
+      </section>
+
+      <!-- MDX technical documentation -->
+      {
+        DocsContent && (
+          <section class="solstice-prose border-t border-[var(--border)] pt-6">
+            <DocsContent />
+          </section>
+        )
+      }
+
+      <!-- Accessibility contract -->
+      <section class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <h2 class="text-sm font-semibold text-[var(--ink)]">Accessibility contract</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+          {asset.meta.accessibility.reducedMotion}
+        </p>
+        {
+          asset.meta.accessibility.notes && (
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--ink-muted)]">
+              {asset.meta.accessibility.notes}
+            </p>
+          )
+        }
+      </section>
+    </article>
+  </div>
+</BaseLayout>

@@ -1,0 +1,35 @@
+/* Optional standalone stylesheet for non-Tailwind @solstice-ui/react npm consumers */
+.solstice-snow-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4375rem 0.875rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(20, 32, 51, 0.1);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  color: #142033;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.solstice-snow-toggle:hover {
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+}
+
+.solstice-snow-toggle:active {
+  transform: scale(0.97);
+}
+
+.dark .solstice-snow-toggle,
+[data-theme='dark'] .solstice-snow-toggle {
+  border-color: rgba(226, 238, 255, 0.14);
+  background: rgba(19, 30, 46, 0.88);
+  color: #ecf2fa;
+}

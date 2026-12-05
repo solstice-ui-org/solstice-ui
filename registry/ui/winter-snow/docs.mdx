@@ -1,0 +1,19 @@
+## Architecture
+
+Winter Snow separates its rendering engine from React so you can drop it into any stack:
+
+- **`@solstice-ui/core/winter-snow`** owns the DPR-scaled particle canvas, multi-target 1D heightfield snow accumulation with Gaussian deposition + neighbor relaxation, smoothstep corner tapering, and seeded recursive frost crystals.
+- **`@solstice-ui/react/winter-snow`** provides a thin `<WinterSnow />` component and `useWinterSnow()` hook with optional `localStorage` preference persistence and a Tailwind-styled floating toggle pill.
+
+## Declarative target attributes
+
+You do not need to pass element refs for every surface. Mark any DOM node with two HTML attributes:
+
+- `data-snow-pile` — snow particles colliding with the element's top rim gradually build a smooth, rounded-corner snowdrift that tracks resizing and scrolling.
+- `data-snow-frost="light | medium | heavy"` — mounts a deterministic crystal frost overlay inside the container (`position: relative; overflow: hidden;`).
+
+## Accessibility & resource hygiene
+
+- Respects `prefers-reduced-motion: reduce` by default.
+- Suspends `requestAnimationFrame` automatically while the browser tab is hidden (`visibilitychange`).
+- `destroy()` disconnects every `ResizeObserver` and `MutationObserver` and removes all generated canvases.

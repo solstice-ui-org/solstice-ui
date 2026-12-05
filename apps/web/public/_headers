@@ -1,0 +1,10 @@
+/r/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, s-maxage=3600
+  X-Content-Type-Options: nosniff
+
+/labs/*
+  Content-Security-Policy: sandbox allow-scripts; default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'self';
+  Access-Control-Allow-Origin: *
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff

@@ -1,6 +1,6 @@
 import type { ControlSpec, UiAssetMeta } from '@solstice-ui/registry-schema';
 import { Check, Copy, Moon, RotateCcw, Sun } from 'lucide-react';
-import { type ComponentType, useMemo, useState } from 'react';
+import { type ComponentType, useEffect, useMemo, useState } from 'react';
 
 type PreviewModule = { default: ComponentType<Record<string, unknown>> };
 
@@ -26,6 +26,15 @@ function resolvePreviewComponent(slug: string): ComponentType<Record<string, unk
   return null;
 }
 
+function readDocumentTheme(): 'light' | 'dark' {
+  if (typeof document === 'undefined') return 'light';
+  const root = document.documentElement;
+  if (root.classList.contains('dark') || root.getAttribute('data-theme') === 'dark') {
+    return 'dark';
+  }
+  return 'light';
+}
+
 export interface PlaygroundFrameProps {
   meta: UiAssetMeta;
   siteUrl: string;
@@ -44,21 +53,71 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
   }, [meta.controls]);
 
   const [values, setValues] = useState<Record<string, unknown>>(initialValues);
-  const [stageTheme, setStageTheme] = useState<'light' | 'dark'>('light');
+  const [siteTheme, setSiteTheme] = useState<'light' | 'dark'>('light');
+  const [themeOverride, setThemeOverride] = useState<'light' | 'dark' | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
   const [installChannel, setInstallChannel] = useState<'shadcn' | 'npm'>('shadcn');
-  const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const installCommand =
-    installChannel === 'shadcn'
-      ? `npx shadcn@latest add ${siteUrl}/r/${meta.slug}.json`
-      : 'pnpm add @solstice-ui/react';
+  const stageTheme = themeOverride ?? siteTheme;
 
-  const handleCopy = async () => {
+  useEffect(() => {
+    const syncSiteTheme = () => {
+      setSiteTheme(readDocumentTheme());
+    };
+    syncSiteTheme();
+
+    const observer = new MutationObserver(syncSiteTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  const installCommands = useMemo(() => {
+    if (installChannel === 'shadcn') {
+      return [
+        {
+          id: 'shadcn',
+          badge: null as string | null,
+          command: `npx shadcn@latest add ${siteUrl}/r/${meta.slug}.json`,
+        },
+      ];
+    }
+
+    const cmds: Array<{ id: string; badge: string | null; command: string }> = [];
+    if (meta.adapters.react) {
+      cmds.push({
+        id: 'npm-react',
+        badge: meta.adapters.core ? 'React' : null,
+        command: 'pnpm add @solstice-ui/react',
+      });
+    }
+    if (meta.adapters.core) {
+      cmds.push({
+        id: 'npm-core',
+        badge: meta.adapters.react ? 'Core（纯 TS）' : null,
+        command: 'pnpm add @solstice-ui/core',
+      });
+    }
+    if (cmds.length === 0) {
+      cmds.push({
+        id: 'npm-react',
+        badge: null,
+        command: 'pnpm add @solstice-ui/react',
+      });
+    }
+    return cmds;
+  }, [installChannel, meta.adapters.core, meta.adapters.react, meta.slug, siteUrl]);
+
+  const handleCopy = async (id: string, command: string) => {
     try {
-      await navigator.clipboard.writeText(installCommand);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      await navigator.clipboard.writeText(command);
+      setCopiedId(id);
+      window.setTimeout(() => {
+        setCopiedId((current) => (current === id ? null : current));
+      }, 1800);
     } catch {
       // Clipboard API unavailable
     }
@@ -66,6 +125,8 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
 
   const handleReset = () => {
     setValues(initialValues);
+    setThemeOverride(null);
+    setSiteTheme(readDocumentTheme());
     setResetSignal((n) => n + 1);
   };
 
@@ -87,7 +148,13 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setStageTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+              onClick={() => setThemeOverride(stageTheme === 'light' ? 'dark' : 'light')}
+              aria-pressed={themeOverride !== null}
+              title={
+                themeOverride !== null
+                  ? '已手动固定画布明暗主题，点击重置可重新跟随站点主题'
+                  : '点击单独切换预览画布明暗主题'
+              }
               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
             >
               {stageTheme === 'light' ? <Moon size={13} /> : <Sun size={13} />}
@@ -105,7 +172,7 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
         </div>
 
         <div className="grid xl:grid-cols-[minmax(0,1fr)_252px]">
-          <div className="min-w-0 min-h-[340px]">
+          <div className="flex min-w-0 min-h-[340px] flex-col [&>*]:flex-1">
             {PreviewComponent ? (
               <PreviewComponent {...values} theme={stageTheme} resetSignal={resetSignal} />
             ) : (
@@ -147,19 +214,27 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
 
                   if (control.type === 'select') {
                     const str = typeof val === 'string' ? val : control.default;
+                    const useThreeCols =
+                      control.options.length === 3 &&
+                      control.options.every((opt) => opt.label.length <= 4);
                     return (
                       <div key={control.key} className="space-y-1.5">
                         <span className="block text-xs text-[var(--ink-secondary)]">
                           {control.label}
                         </span>
-                        <div className="grid grid-cols-2 gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
+                        <div
+                          className={[
+                            'grid gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1',
+                            useThreeCols ? 'grid-cols-3' : 'grid-cols-2',
+                          ].join(' ')}
+                        >
                           {control.options.map((opt) => (
                             <button
                               key={opt.value}
                               type="button"
                               onClick={() => updateValue(control.key, opt.value)}
                               className={[
-                                'rounded-md px-2 py-1 text-xs font-medium transition-colors',
+                                'rounded-md px-1.5 py-1 text-xs font-medium whitespace-nowrap transition-colors',
                                 str === opt.value
                                   ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]',
@@ -244,20 +319,39 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
           <span className="text-xs text-[var(--ink-muted)]">
             {installChannel === 'shadcn'
               ? '将自包含的 TypeScript 引擎与 React 源码直接拷贝进你的仓库'
-              : '安装可 Tree-shake 的 ESM 依赖包（附可选非 Tailwind 样式表）'}
+              : '支持 React 组件包（@solstice-ui/react）或零依赖核心引擎（@solstice-ui/core）'}
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5">
-          <code className="overflow-x-auto text-xs text-[var(--ink)]">{installCommand}</code>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
-          >
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            <span>{copied ? '已复制' : '复制命令'}</span>
-          </button>
+        <div className="space-y-2">
+          {installCommands.map((item) => {
+            const isCopied = copiedId === item.id;
+            return (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  {item.badge && (
+                    <span className="shrink-0 rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+                      {item.badge}
+                    </span>
+                  )}
+                  <code className="overflow-x-auto whitespace-nowrap text-xs text-[var(--ink)]">
+                    {item.command}
+                  </code>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(item.id, item.command)}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+                >
+                  {isCopied ? <Check size={13} /> : <Copy size={13} />}
+                  <span>{isCopied ? '已复制' : '复制命令'}</span>
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

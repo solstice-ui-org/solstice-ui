@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import SiteSnowOverlay from '../components/SiteSnowOverlay';
+import SiteSeasonOverlay from '../components/SiteSeasonOverlay';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getLabExperiments, getPackageVersions, getUiAssets, SITE_URL } from '../lib/catalog';
 
@@ -21,8 +21,6 @@ const statusLabels: Record<string, string> = {
   title="Solstice UI — 开源前端交互动效引擎与组件资产库"
   activeNav="home"
 >
-  <SiteSnowOverlay client:load />
-
   <!-- Hero -->
   <section class="mx-auto max-w-6xl px-5 pt-16 pb-12 sm:px-8 sm:pt-24">
     <div class="max-w-2xl">
@@ -32,16 +30,16 @@ const statusLabels: Record<string, string> = {
         超越单一框架生命周期的前端交互原语。
       </h1>
       <p class="mt-5 max-w-[60ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-        Solstice UI 是一个面向社区开放的动效引擎、React 组件库与安全沙盒实验平台。同一份源码同时支持
+        Solstice UI 是一个面向社区开放的四季氛围动效引擎、React 组件库与安全沙盒实验平台。同一份源码同时支持
         shadcn CLI 一键复制源码与 npm 语义化版本依赖安装。
       </p>
 
       <div class="mt-7 flex flex-wrap items-center gap-3">
         <a
-          href="/ui/winter-snow"
+          href="/ui"
           class="inline-flex items-center rounded-xl bg-[var(--ink)] px-4.5 py-2.5 text-sm font-medium text-[var(--surface)] transition-opacity hover:opacity-90"
         >
-          体验 Winter Snow
+          探索四季组件
         </a>
         <a
           href="/lab"
@@ -60,80 +58,9 @@ const statusLabels: Record<string, string> = {
       </div>
     </div>
 
-    <!-- 实时演示舞台：页面飘雪直接堆积在该卡片顶部并结霜 -->
-    <div class="mt-14 max-w-3xl">
-      <div
-        data-snow-pile
-        class="rounded-[24px] border border-[var(--border)] bg-[var(--surface-subtle)]/80 p-2.5 shadow-[0_10px_34px_rgba(20,32,51,0.06)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.38)]"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-2 px-3 pb-2.5 pt-1 text-xs text-[var(--ink-secondary)]">
-          <span>正在当前页面运行：给任意元素加上 data-snow-pile 与 data-snow-frost 即可生效</span>
-          <a href="/ui/winter-snow" class="font-medium text-[var(--accent)] hover:underline">
-            在线调参体验
-          </a>
-        </div>
-
-        <div
-          data-snow-frost="medium"
-          class="relative overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
-        >
-          <div class="relative z-10 grid gap-5 sm:grid-cols-2">
-            <div>
-              <p class="text-xs font-semibold text-[var(--ink)]">通过 shadcn CLI 一键复制源码</p>
-              <div class="mt-2 flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
-                <code class="overflow-x-auto whitespace-nowrap text-xs text-[var(--ink)]">
-                  npx shadcn@latest add {SITE_URL}/r/winter-snow.json
-                </code>
-                <button
-                  type="button"
-                  data-copy-cmd={`npx shadcn@latest add ${SITE_URL}/r/winter-snow.json`}
-                  aria-label="复制 shadcn 安装命令"
-                  class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
-                >
-                  复制
-                </button>
-              </div>
-            </div>
-            <div>
-              <p class="text-xs font-semibold text-[var(--ink)]">
-                通过 npm 安装锁版本依赖（v{versions.react}）
-              </p>
-              <div class="mt-2 flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
-                <code class="overflow-x-auto whitespace-nowrap text-xs text-[var(--ink)]">
-                  pnpm add @solstice-ui/react
-                </code>
-                <button
-                  type="button"
-                  data-copy-cmd="pnpm add @solstice-ui/react"
-                  aria-label="复制 npm 安装命令"
-                  class="shrink-0 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
-                >
-                  复制
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- Solstice 四季实时切换演示舞台与全页季节覆盖层 -->
+    <SiteSeasonOverlay client:load siteUrl={SITE_URL} reactVersion={versions.react} />
   </section>
-
-  <script is:inline>
-    (() => {
-      for (const btn of document.querySelectorAll('[data-copy-cmd]')) {
-        btn.addEventListener('click', async () => {
-          const text = btn.getAttribute('data-copy-cmd') || '';
-          try {
-            await navigator.clipboard.writeText(text);
-            btn.textContent = '已复制';
-            setTimeout(() => {
-              btn.textContent = '复制';
-            }, 1600);
-          } catch {}
-        });
-      }
-    })();
-  </script>
 
   <!-- UI 资产库 -->
   <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8">
@@ -141,18 +68,22 @@ const statusLabels: Record<string, string> = {
       <div>
         <h2 class="text-xl font-semibold tracking-[-0.02em] text-[var(--ink)]">组件资产库</h2>
         <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-          零依赖纯 TypeScript 核心引擎 + Tailwind-first React 薄封装。
+          零依赖纯 TypeScript 四季核心引擎 + Tailwind-first React 薄封装，原生支持 preset 预设与季节日期窗口。
         </p>
       </div>
       <a href="/ui" class="text-sm font-medium text-[var(--accent)] hover:underline">查看全部</a>
     </div>
 
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid gap-5 sm:grid-cols-2">
       {
         uiAssets.map((asset) => (
           <a
             href={`/ui/${asset.slug}`}
-            data-snow-pile
+            data-snow-pile=""
+            data-petal-rest=""
+            data-firefly-attract=""
+            data-leaf-pile=""
+            data-season-surface=""
             class="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--border-strong)]"
           >
             <div>

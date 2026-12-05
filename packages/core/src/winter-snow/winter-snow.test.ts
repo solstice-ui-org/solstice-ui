@@ -1,36 +1,54 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  borderArcDrop,
   createHeightfield,
   createWinterSnow,
   depositSnowAt,
   edgeTaper,
   resampleHeightfield,
+  shoulderRetention,
 } from './index';
 
-describe('winter-snow heightfield math', () => {
-  it('tapers snowdrifts smoothly to zero near rounded corners', () => {
-    expect(edgeTaper(0, 300, 18)).toBe(0);
-    expect(edgeTaper(4, 300, 18)).toBe(0);
-    expect(edgeTaper(150, 300, 18)).toBe(1);
-    expect(edgeTaper(296, 300, 18)).toBe(0);
+describe('winter-snow rounded border geometry & physics', () => {
+  it('computes exact circular arc drop along rounded corners and 0 on flat top', () => {
+    expect(borderArcDrop(0, 300, 22, 22)).toBeCloseTo(22, 3);
+    expect(borderArcDrop(22, 300, 22, 22)).toBeCloseTo(0, 3);
+    expect(borderArcDrop(150, 300, 22, 22)).toBe(0);
+    expect(borderArcDrop(278, 300, 22, 22)).toBeCloseTo(0, 3);
+    expect(borderArcDrop(300, 300, 22, 22)).toBeCloseTo(22, 3);
+    // Mid-shoulder drop matches circular geometry: R - sqrt(R^2 - (R-x)^2)
+    expect(borderArcDrop(11, 300, 22, 22)).toBeCloseTo(22 - Math.sqrt(22 * 22 - 11 * 11), 3);
   });
 
-  it('accumulates snow smoothly without exceeding maxHeight', () => {
-    const heights = createHeightfield(120, 3, 9.5, false);
-    expect(heights[20]).toBe(0);
+  it('pinches snow retention smoothly to zero on steep rounded edges', () => {
+    expect(shoulderRetention(0, 300, 22, 22)).toBe(0);
+    expect(shoulderRetention(3, 300, 22, 22)).toBe(0);
+    expect(shoulderRetention(150, 300, 22, 22)).toBe(1);
+    expect(shoulderRetention(297, 300, 22, 22)).toBe(0);
+    expect(edgeTaper(150, 300, 18)).toBe(1);
+  });
 
-    for (let i = 0; i < 40; i++) {
-      depositSnowAt(heights, 60, 2.2, 3, 9.5);
+  it('accumulates snow with natural undulating relief instead of flat-topping', () => {
+    const heights = createHeightfield(200, 2, 9.5, false, 1337);
+    expect(heights[50]).toBe(0);
+
+    for (let x = 20; x <= 180; x += 2) {
+      for (let k = 0; k < 25; k++) {
+        depositSnowAt(heights, x, 1.8, 2, 9.5, 1337);
+      }
     }
 
-    expect(heights[20]).toBeGreaterThan(5);
-    expect(heights[20]).toBeLessThanOrEqual(9.5);
-    expect(heights[19]).toBeGreaterThan(2);
-    expect(heights[21]).toBeGreaterThan(2);
+    const interior = Array.from(heights.slice(15, 85));
+    const minH = Math.min(...interior);
+    const maxH = Math.max(...interior);
+    expect(maxH).toBeGreaterThan(5);
+    expect(maxH).toBeLessThanOrEqual(9.5 * 1.05);
+    // Natural wind-sculpted relief has clear peak-to-valley variance
+    expect(maxH - minH).toBeGreaterThan(1.2);
   });
 
   it('resamples accumulated snow proportionally on resize', () => {
-    const prev = createHeightfield(120, 3, 9.5, true);
+    const prev = createHeightfield(120, 2, 9.5, true);
     const next = resampleHeightfield(prev, 80);
     expect(next.length).toBe(80);
     expect(next[40]).toBeGreaterThan(0);

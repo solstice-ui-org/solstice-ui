@@ -104,8 +104,8 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-[1fr_272px]">
-          <div className="min-h-[340px]">
+        <div className="grid xl:grid-cols-[minmax(0,1fr)_252px]">
+          <div className="min-w-0 min-h-[340px]">
             {PreviewComponent ? (
               <PreviewComponent {...values} theme={stageTheme} resetSignal={resetSignal} />
             ) : (
@@ -116,9 +116,9 @@ export default function PlaygroundFrame({ meta, siteUrl, npmVersion }: Playgroun
           </div>
 
           {meta.controls.length > 0 && (
-            <aside className="border-t border-[var(--border)] bg-[var(--bg)]/70 p-4 lg:border-t-0 lg:border-l">
+            <aside className="min-w-0 border-t border-[var(--border)] bg-[var(--bg)]/70 p-4 xl:border-t-0 xl:border-l">
               <p className="mb-3.5 text-xs font-semibold text-[var(--ink)]">参数调节</p>
-              <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
                 {meta.controls.map((control: ControlSpec) => {
                   const val = values[control.key];
                   if (control.type === 'range') {

@@ -79,6 +79,7 @@
   letter-spacing: -0.015em;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
+  scroll-margin-top: 5.5rem;
 }
 
 .solstice-prose h3 {
@@ -87,6 +88,7 @@
   font-weight: 600;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
+  scroll-margin-top: 5.5rem;
 }
 
 .solstice-prose p {
